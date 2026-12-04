@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
+# For `cargo pkg seed_vault aar`
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]

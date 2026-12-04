@@ -6,6 +6,7 @@ Companion Android service for the Seed Vault Trusty applet.
 - **seed-vault-service**: Android Seed Vault app in the Solana Seed Vault style (settings, seed details, authorized apps). Generates and imports 25-word Falcon-1024 seed phrases, stores them in Room (encrypted with a StrongBox/TEE Android Keystore key that needs a fresh fingerprint or screen lock to use, or kept in the Trusty applet when available) and exposes a bound AIDL service to authorized apps.
 - **seed-vault-sdk**: UI-free Android client library for the Falcon-1024 Seed Vault service and the Solana Mobile Seed Vault, including AIDL, account access, networking and payment flows.
 - **seed-vault-demo-app**: Sample wallet that consumes `seed-vault-sdk` for its Algorand and Solana tabs.
+- **seed-vault-rs**: Rust side of the Seed Vault: the Trusty applet, its core crates and the Android client for it. A Cargo workspace, separate from the Gradle build (see [seed-vault-rs](#seed-vault-rs)).
 
 ## Embedded libraries
 
@@ -14,6 +15,69 @@ These are checked in as local `.aar` files in `seed-vault-service/libs/` and ref
 - **`algokit_seed_vault.aar`**: client for the Trusty applet (Falcon-1024 keys in the TEE).
 - **`algokit_crypto.aar`**, **`algokit_transact.aar`**, **`algokit_composer.aar`**: algokit-core Rust FFI. Falcon-1024 seed phrases, keys and addresses, and signing and encoding Algorand transactions.
 - **`wallet_sdk_core.aar`**: `wallet-sdk-core` from `algokit-walletsdk-kmp` (Keystore encryption, MVI base classes).
+
+## seed-vault-rs
+
+Imported from the `trusty` branch of algokit-core ([algokit-core#356](https://github.com/algorandecosystem/algokit-core/pull/356), commit `c4ab152`), by way of [PhearZero/seed-vault-service](https://github.com/PhearZero/seed-vault-service/tree/feat/seed-vault-packer).
+
+| Path | What it is |
+|---|---|
+| `crates/seed_vault` | The applet's logic: IPC protocol, account creation, storage trait. `no_std`. |
+| `crates/seed_vault_ffi` | Client bindings (uniffi) for the applet, with an in-process emulator for devices without it. |
+| `crates/wasm_runtime` | `no_std` WebAssembly sandbox (wasmi). |
+| `crates/seed_vault_wasm` | Optional WASM signing programs for the applet, including the light client guest. |
+| `trusty/app/seed_vault_ta` | The Trusty applet. |
+| `trusty/vendor` | Trusty `rules.mk` files for third-party crates; their sources are fetched from crates.io. |
+| `packages/android/algokit_seed_vault` | Android library project for `algokit_seed_vault.aar`. |
+| `tools/build_pkgs`, `crates/uniffi-bindgen` | `cargo pkg`, which builds the `.aar`. |
+
+### algokit_crypto
+
+The crates depend on `algokit_crypto` for Falcon-1024, and no published release has that yet. Cargo pulls it from the `f1024` branch of algokit-core ([algokit-core#359](https://github.com/algorandecosystem/algokit-core/pull/359)), and `Cargo.lock` pins the commit. The Trusty build does not use Cargo, so its workflows copy the crate from Cargo's checkout (`trusty/algokit_crypto_dir.sh`), which keeps both on the same commit.
+
+To pick up new commits on the branch, run `cargo update -p algokit_crypto` and commit `Cargo.lock`. Once the PR is merged, change the dependency in `seed-vault-rs/Cargo.toml` to a release tag.
+
+### Build and test
+
+Needs `rustup` (the toolchain and Android targets are pinned in `rust-toolchain.toml`) and a C compiler.
+
+```
+cd seed-vault-rs
+cargo test -p seed_vault -p wasm_runtime -p seed_vault_wasm -p seed_vault_ffi
+cargo test --release --manifest-path crates/seed_vault_wasm/guest/light_client/Cargo.toml
+```
+
+### Build the `.aar`
+
+Also needs [`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk) (`cargo install cargo-ndk --locked`), the Android SDK with an NDK (`ANDROID_HOME` set) and a JDK (21 or newer).
+
+```
+cd seed-vault-rs
+cargo pkg seed_vault aar
+cp packages/android/algokit_seed_vault/build/outputs/aar/algokit_seed_vault-release.aar ../seed-vault-service/libs/algokit_seed_vault.aar
+```
+
+This also regenerates the Kotlin bindings in `packages/android/algokit_seed_vault/src/main/kotlin`. uniffi formats them only if `ktlint` is on your `PATH`; without it the whole file shows as changed. The Android apps use the checked-in `.aar`, so changes under `seed-vault-rs` reach them only after the copy above.
+
+### Update the `.aar` from CI
+
+`.github/workflows/seed_vault_aar.yml` builds and tests the `.aar` and uploads it as the `algokit_seed_vault-aar` artifact (kept 30 days). Download it from the run's page, or with the GitHub CLI from the repo root:
+
+```
+gh run list --workflow seed_vault_aar.yml
+dir=$(mktemp -d)
+gh run download <run-id> -n algokit_seed_vault-aar -D "$dir"
+cp "$dir/algokit_seed_vault.aar" seed-vault-service/libs/
+```
+
+### CI
+
+Besides the `.aar` workflow above, two workflows test the crates, then build the applet in Google's Trusty tree. All three run on changes under `seed-vault-rs/` (pull requests and pushes to `main`), or manually.
+
+| Workflow | Artifacts |
+|---|---|
+| `.github/workflows/cuttlefish_ci.yml` | arm64 and x86_64 Trusty binaries, and `trusty_security_vm.elf` for Cuttlefish |
+| `.github/workflows/nxp95_ci.yml` | `seed_vault_ta.app`, a loadable app for NXP i.MX95, signed with NXP's public development key |
 
 ## Database
 
@@ -60,3 +124,6 @@ erDiagram
 
 Install `seed-vault-service` before `seed-vault-demo-app` so the permission exists when the client is installed. After a package rename or a Room schema change, uninstall the app first: the database has no migrations yet.
 
+## License
+
+[MIT](LICENSE). `seed-vault-rs` includes code from [algokit-core](https://github.com/algorandecosystem/algokit-core), whose copyright notice is kept in the license file.

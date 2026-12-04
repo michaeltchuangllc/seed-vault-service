@@ -1,0 +1,42 @@
+# Cargo workspace for the Seed Vault Rust crates, imported from
+# algorandecosystem/algokit-core (https://github.com/algorandecosystem/algokit-core/pull/356).
+#
+# `algokit_crypto` comes from algokit-core's `f1024` branch (see below).
+
+[workspace]
+resolver = "2"
+members = [
+  "crates/seed_vault",
+  "crates/seed_vault_ffi",
+  "crates/wasm_runtime",
+  "crates/seed_vault_wasm",
+  "crates/uniffi-bindgen",
+  "tools/build_pkgs",
+]
+
+# Versions match algokit-core's workspace, which these crates came from.
+[workspace.dependencies]
+# https://github.com/algorandecosystem/algokit-core/pull/359, until a release
+# has its Falcon-1024 support. Cargo.lock records the commit, and the Trusty
+# workflows build that same one. Move to the branch's latest with
+# `cargo update -p algokit_crypto`.
+algokit_crypto = { git = "https://github.com/algorandecosystem/algokit-core", branch = "f1024", default-features = false }
+uniffi = { version = "0.29.4" }
+base32 = { version = "0.5.1" }
+zeroize = { version = "1.8", features = ["derive"] }
+cryptoxide = { version = "0.4" }
+signature = { version = "2.2.0" }
+serde_json = { version = "1.0.133" }
+base64 = { version = "0.22.1" }
+
+# The wasmi interpreter is ~20x slower unoptimized, which makes
+# seed_vault_wasm's Falcon-1024-in-WASM tests take tens of seconds in debug
+# builds. Optimizing just these crates keeps the rest debuggable.
+[profile.dev.package.wasmi]
+opt-level = 3
+[profile.dev.package.wasmi_core]
+opt-level = 3
+[profile.dev.package.wasmi_ir]
+opt-level = 3
+[profile.dev.package.wasmparser]
+opt-level = 3
