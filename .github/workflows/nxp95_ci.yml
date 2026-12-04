@@ -2,7 +2,7 @@ name: Build Trusty Applet (NXP i.MX95)
 
 # Builds seed_vault_ta as a *loadable* Trusty app (seed_vault_ta.app), signed
 # with NXP's published development key, so it can be loaded at runtime into
-# the stock Trusty OS of NXP's Android 16 images (android-16.0.0_2.0.0, e.g.
+# the stock Trusty OS of NXP's Android 17 images (android-17.0.0_1.0.0, e.g.
 # FRDM-IMX95-PRO) without reflashing the bootloader:
 #
 #   adb push seed_vault_ta.app /data/local/tmp/
@@ -33,7 +33,7 @@ defaults:
 
 env:
   # NXP release whose Trusty the app is loaded into, and whose dev key signs it
-  NXP_RELEASE_TAG: android-16.0.0_2.0.0
+  NXP_RELEASE_TAG: android-17.0.0_1.0.0
 
 jobs:
   # Same gate as cuttlefish_ci.yml: prove the crypto and seed_vault logic
@@ -129,6 +129,8 @@ jobs:
           mkdir -p trusty-manifest
           cd trusty-manifest
           repo init -u https://android.googlesource.com/trusty/manifest -b main
+          # The downloaded launcher can lag behind the repo release that init checks out
+          cp .repo/repo/repo "$HOME/bin/repo"
           repo sync -j$(nproc)
 
       - name: Fetch Vendored Crate Sources

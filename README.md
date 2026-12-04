@@ -1,6 +1,9 @@
 # seed-vault-service
 Companion Android service for the Seed Vault Trusty applet.
 
+> [!WARNING]
+> **This project is experimental and has not been security audited.** Do not use it to hold real funds without your own review. The Trusty applet build currently uses development defaults: it runs unsigned WASM modules, with access to native account key material (`SEED_VAULT_WASM_ALLOW_UNSIGNED` in `seed-vault-rs/trusty/app/seed_vault_ta/rules.mk`), it trusts a public development publisher key, and the NXP i.MX95 app is signed with NXP's public development key. It is provided "as is", without warranty (see [License](#license)).
+
 ## Modules
 
 - **seed-vault-service**: Android Seed Vault app in the Solana Seed Vault style (settings, seed details, authorized apps). Generates and imports 25-word Falcon-1024 seed phrases, stores them in Room (encrypted with a StrongBox/TEE Android Keystore key that needs a fresh fingerprint or screen lock to use, or kept in the Trusty applet when available) and exposes a bound AIDL service to authorized apps.

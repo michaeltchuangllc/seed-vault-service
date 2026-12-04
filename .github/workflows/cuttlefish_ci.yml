@@ -111,6 +111,8 @@ jobs:
           mkdir -p trusty-manifest
           cd trusty-manifest
           repo init -u https://android.googlesource.com/trusty/manifest -b main
+          # The downloaded launcher can lag behind the repo release that init checks out
+          cp .repo/repo/repo "$HOME/bin/repo"
           repo sync -j$(nproc)
 
       # Only the hand-written rules.mk files are checked in; upstream crate
