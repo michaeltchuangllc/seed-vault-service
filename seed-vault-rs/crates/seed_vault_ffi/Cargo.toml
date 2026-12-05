@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 # Client-side (non-secure world) bindings for the `seed_vault_ta` Trusty
-# applet, packaged for Android as `packages/android/algokit_seed_vault`
+# applet, packaged for Android as `packages/android/trusty_seed_vault`
 # (`cargo pkg seed_vault aar`).
 #
 # Wraps `seed_vault::protocol` -- the exact encoder/decoder the applet itself

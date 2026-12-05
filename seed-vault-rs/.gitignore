@@ -1,7 +1,8 @@
 target/
 
-# Native libraries built by `cargo pkg seed_vault aar`
+# Native libraries and Kotlin bindings built by `cargo pkg seed_vault native`
 /packages/android/*/src/main/jniLibs/
+/packages/android/*/src/main/kotlin/
 /packages/android/*/src/test/resources/
 
 # Crate sources fetched by trusty/fetch_vendor_crates.sh. Only the

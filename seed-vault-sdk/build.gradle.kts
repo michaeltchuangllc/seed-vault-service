@@ -57,7 +57,7 @@ dependencies {
 
 mavenPublishing {
     coordinates(
-        "com.michaeltchuang.algokit.seedvault",
+        "com.michaeltchuang.seedvault",
         "seed-vault-sdk",
         System.getenv("VERSION_TAG") ?: "0.0.1",
     )

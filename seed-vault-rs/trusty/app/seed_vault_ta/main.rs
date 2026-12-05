@@ -5,7 +5,7 @@
 //!
 //! ## What this TA exposes
 //!
-//! A single IPC port, `io.github.algorandecosystem.algokitcore.seed_vault_ta`, open to
+//! A single IPC port, `com.michaeltchuang.seedvault.seed_vault_ta`, open to
 //! non-secure (Android) callers via `PortCfg::allow_ns_connect()`. Four
 //! operations, all defined byte-for-byte in `seed_vault::protocol`:
 //!
@@ -116,7 +116,7 @@
 //! ```ignore
 //! use trusty::{DEFAULT_DEVICE, TipcChannel};
 //!
-//! let mut channel = TipcChannel::connect(DEFAULT_DEVICE, "io.github.algorandecosystem.algokitcore.seed_vault_ta")?;
+//! let mut channel = TipcChannel::connect(DEFAULT_DEVICE, "com.michaeltchuang.seedvault.seed_vault_ta")?;
 //!
 //! // CREATE_ACCOUNT: [0x01][algorithm][address_index]. Here: Falcon1024
 //! // (0x02; 0x01 = Algo25Ed25519), replying with its autosign account (1).
@@ -193,7 +193,7 @@ use tipc::{
 use trusty_store::TrustySecureStore;
 use zeroize::Zeroize;
 
-const PORT: &str = "io.github.algorandecosystem.algokitcore.seed_vault_ta";
+const PORT: &str = "com.michaeltchuang.seedvault.seed_vault_ta";
 
 /// Maximum request/response size. Effectively fixed: the Linux `trusty-ipc`
 /// driver's per-message buffer is one page, so raising this wouldn't let a

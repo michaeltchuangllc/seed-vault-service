@@ -1,5 +1,5 @@
 //! Builds this workspace's packages. Trimmed from algokit-core's
-//! `tools/build_pkgs` to the one package here: the `algokit_seed_vault` AAR.
+//! `tools/build_pkgs` to the one package here: the `trusty_seed_vault` AAR.
 
 mod android;
 
@@ -15,21 +15,24 @@ use duct::cmd;
 
 #[derive(Clone, Debug, ValueEnum)]
 enum Language {
+    /// The AAR, through Gradle (which builds `native` first).
     #[value(alias = "aar")]
     Android,
+    /// Only the native libraries and Kotlin bindings; Gradle's `buildRust` task.
+    Native,
 }
 
 #[derive(Clone, Debug, ValueEnum)]
 enum Package {
     /// Android-only client for the `seed_vault_ta` Trusty applet.
-    #[value(alias = "algokit_seed_vault", alias = "seed_vault")]
+    #[value(alias = "trusty_seed_vault", alias = "seed_vault")]
     SeedVault,
 }
 
 impl Display for Package {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Package::SeedVault => f.write_str("algokit_seed_vault"),
+            Package::SeedVault => f.write_str("trusty_seed_vault"),
         }
     }
 }
@@ -127,5 +130,6 @@ fn main() -> Result<()> {
     let parsed = Args::parse();
     match parsed.language {
         Language::Android => android::build(&parsed.package),
+        Language::Native => android::build_native(&parsed.package),
     }
 }

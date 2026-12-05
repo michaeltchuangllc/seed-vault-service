@@ -2,7 +2,7 @@
 #
 # Exposes a `CREATE_ACCOUNT`/`LIST_ACCOUNTS`/`REVEAL_MNEMONIC`/
 # `IMPORT_ACCOUNT`/`DELETE_ACCOUNT`/`SIGN_TRANSACTION` IPC service
-# (port "io.github.algorandecosystem.algokitcore.seed_vault_ta") for creating, enumerating, and
+# (port "com.michaeltchuang.seedvault.seed_vault_ta") for creating, enumerating, and
 # (deliberately, explicitly) backing up Algorand accounts. Private key
 # material never leaves this TA except via the explicit REVEAL_MNEMONIC
 # opcode -- see the doc comment at the top of main.rs and

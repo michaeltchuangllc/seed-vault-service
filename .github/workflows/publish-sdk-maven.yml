@@ -2,9 +2,9 @@
 
 name: Publish Seed Vault SDK To Maven Central
 
+# Called by release.yml on a vX.Y.Z tag
 on:
-  push:
-    tags: [ 'v*.*.*' ]
+  workflow_call:
 
 jobs:
 
@@ -35,3 +35,11 @@ jobs:
           echo "Publishing version: $VERSION_TAG"
           echo "Publishing to Maven Central (USER_MANAGED - requires manual release)..."
           ./gradlew :seed-vault-sdk:publishToMavenCentral
+
+      # The AAR Gradle just published, for release.yml to attach to the GitHub release
+      - name: Upload SDK AAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: seed-vault-sdk-aar
+          path: seed-vault-sdk/build/outputs/aar/seed-vault-sdk-release.aar
+          if-no-files-found: error

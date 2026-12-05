@@ -1,0 +1,28 @@
+name: Set up Rust for Android
+description: Installs what building :trusty_seed_vault from seed-vault-rs needs
+
+runs:
+  using: composite
+  steps:
+    # Toolchain and Android targets come from rust-toolchain.toml
+    - name: Install Rust Toolchain
+      shell: bash
+      working-directory: seed-vault-rs
+      run: rustup show
+
+    - name: Install cargo-ndk
+      shell: bash
+      working-directory: seed-vault-rs
+      run: cargo install cargo-ndk@4.1.2 --locked
+
+    - name: Install Android NDK
+      id: ndk
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r27d
+
+    - name: Point cargo-ndk at the NDK
+      shell: bash
+      env:
+        NDK_PATH: ${{ steps.ndk.outputs.ndk-path }}
+      run: echo "ANDROID_NDK_HOME=${NDK_PATH}" >> "$GITHUB_ENV"

@@ -18,7 +18,7 @@ import uniffi.seed_vault_ffi.autosignIndex
 import uniffi.seed_vault_ffi.humanSignIndex
 
 /**
- * Keeps Falcon-1024 keys in the Trusty applet in the TEE, through the algokit seed vault client.
+ * Keeps Falcon-1024 keys in the Trusty applet in the TEE, through the Trusty seed vault client.
  * The private keys never leave the TEE, so the database only holds the accounts and their public
  * keys. It is only available on devices that have the applet and let this app talk to it.
  *

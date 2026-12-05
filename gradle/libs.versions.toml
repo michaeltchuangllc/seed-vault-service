@@ -28,6 +28,7 @@ room = "2.8.4"
 seedvaultWalletSdk = "0.4.0"
 seedVaultSdk = "0.0.2"
 sol4k = "0.8.1"
+testRunner = "1.7.0"
 
 [libraries]
 algokit-composer = { module = "io.github.algorandecosystem:algokit-composer", version.ref = "algokit-core" }
@@ -37,6 +38,7 @@ androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 androidx-junit = { module = "androidx.test.ext:junit", version.ref = "junitKtx" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "testRunner" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
@@ -61,7 +63,7 @@ navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navi
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 seedvault-wallet-sdk = { module = "com.solanamobile:seedvault-wallet-sdk", version.ref = "seedvaultWalletSdk" }
-seed-vault-sdk = { module = "com.michaeltchuang.algokit.seedvault:seed-vault-sdk", version.ref = "seedVaultSdk" }
+seed-vault-sdk = { module = "com.michaeltchuang.seedvault:seed-vault-sdk", version.ref = "seedVaultSdk" }
 sol4k = { module = "org.sol4k:sol4k", version.ref = "sol4k" }
 
 [plugins]

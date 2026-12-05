@@ -3,7 +3,20 @@ use std::collections::HashMap;
 use crate::{Package, get_repo_root, run};
 use color_eyre::eyre::Result;
 
+/// Assembles the AAR with the repository's Gradle build, one level above
+/// `seed-vault-rs`.
 pub fn build(package: &Package) -> Result<()> {
+    let repo_dir = get_repo_root().join("..");
+    run(
+        &format!("sh -c './gradlew :{package}:assembleRelease'"),
+        Some(&repo_dir),
+        None,
+    )?;
+
+    Ok(())
+}
+
+pub fn build_native(package: &Package) -> Result<()> {
     let gradle_root_dir = get_repo_root()
         .join("packages")
         .join("android")
@@ -76,12 +89,6 @@ pub fn build(package: &Package) -> Result<()> {
             kotlin_out_dir.display()
         ),
         None,
-        None,
-    )?;
-
-    run(
-        "sh -c './gradlew assembleRelease'",
-        Some(&gradle_root_dir),
         None,
     )?;
 

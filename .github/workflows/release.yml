@@ -1,0 +1,72 @@
+# Releases everything from one `vX.Y.Z` tag:
+#   - the Trusty applet (Cuttlefish and NXP i.MX95), attached to a draft GitHub release
+#   - seed-vault-sdk to Maven Central, its AAR also attached to the GitHub release
+# Nothing is published unless every build and test passes. The Maven Central
+# deployment and the GitHub release both wait to be released by hand.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  trusty-client-test:
+    uses: ./.github/workflows/trusty_client_test.yml
+
+  applet-cuttlefish:
+    uses: ./.github/workflows/cuttlefish_ci.yml
+
+  applet-nxp:
+    uses: ./.github/workflows/nxp95_ci.yml
+
+  publish-seed-vault-sdk:
+    needs: [trusty-client-test, applet-cuttlefish, applet-nxp]
+    uses: ./.github/workflows/publish-sdk-maven.yml
+    secrets: inherit
+
+  github-release:
+    needs: [publish-seed-vault-sdk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Package Artifacts
+        run: |
+          mkdir dist
+          # Attached as it is, not zipped
+          cp artifacts/seed-vault-sdk-aar/seed-vault-sdk-release.aar "dist/seed-vault-sdk-${GITHUB_REF_NAME}.aar"
+          rm -r artifacts/seed-vault-sdk-aar
+          for dir in artifacts/*/; do
+            name="$(basename "$dir")"
+            (cd "$dir" && zip -qr "${GITHUB_WORKSPACE}/dist/${name}-${GITHUB_REF_NAME}.zip" .)
+          done
+          cd dist
+          sha256sum *.zip *.aar | tee SHA256SUMS
+
+      # A draft, so it can be checked before anyone downloads it
+      - name: Create Draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          Built from one tag: the Trusty applet and seed-vault-sdk.
+
+          Prefer `com.michaeltchuang.seedvault:seed-vault-sdk` from Maven Central: the attached
+          `.aar` does not bring its dependencies with it.
+
+          **Development builds of the applet.** It has not been security audited, runs unsigned
+          WASM modules with access to native account key material, trusts a public development
+          publisher key, and the NXP i.MX95 app is signed with NXP's public development key.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md
