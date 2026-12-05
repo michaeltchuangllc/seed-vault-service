@@ -20,10 +20,9 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 [[package]]
 name = "algokit_crypto"
 version = "0.1.0"
-source = "git+https://github.com/algorandecosystem/algokit-core?branch=f1024#acc294d7b2a3d88ccf72c40f6216fb912944e766"
+source = "git+https://github.com/algorandecosystem/algokit-core?branch=f1024#ad6a16741fb3d58de3a8247d6fc1078b9ec6e68c"
 dependencies = [
  "algorand-falcon",
- "async-trait",
  "base32",
  "cryptoxide",
  "getrandom",
@@ -143,17 +142,6 @@ dependencies = [
  "serde",
  "serde_derive",
  "winnow",
-]
-
-[[package]]
-name = "async-trait"
-version = "0.1.89"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9035ad2d096bed7955a320ee7e2230574d28fd3c3a0f186cbea1ff3c7eed5dbb"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
 ]
 
 [[package]]

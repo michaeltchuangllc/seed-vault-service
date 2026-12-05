@@ -4,6 +4,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use algokit_crypto::Keypair;
+use algokit_crypto::Signer;
 use algokit_crypto::address::address_from_public_key;
 use algokit_crypto::ed25519::CryptoxideEd25519Keypair;
 use zeroize::Zeroize;
