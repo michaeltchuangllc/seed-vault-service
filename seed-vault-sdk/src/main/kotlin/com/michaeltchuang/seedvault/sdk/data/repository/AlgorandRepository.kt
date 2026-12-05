@@ -93,6 +93,13 @@ class AlgorandRepository(
         private const val TAG = "AlgorandRepository"
         const val TESTNET_NODE = "https://testnet-api.algonode.cloud"
         const val EXPLORER_TX_URL = "https://testnet.explorer.perawallet.app/tx/"
+
+        /** The Algorand TestNet dispenser. */
+        const val TESTNET_DISPENSER_URL = "https://testnet-dispenser.algorand.tech/"
+
+        /** The TestNet dispenser with [address] filled in (it reads the `account` query parameter). */
+        fun testnetDispenserUrl(address: String): String = "$TESTNET_DISPENSER_URL?account=${java.net.URLEncoder.encode(address, "UTF-8")}"
+
         private const val VALID_ROUNDS = 1000L
         const val MICRO_ALGOS_PER_ALGO = 1_000_000.0
     }

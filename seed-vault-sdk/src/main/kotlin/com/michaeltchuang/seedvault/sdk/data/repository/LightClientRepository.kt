@@ -3,6 +3,7 @@ package com.michaeltchuang.seedvault.sdk.data.repository
 import com.michaeltchuang.seedvault.sdk.client.SeedVaultServiceClient
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientCheckResult
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientNetwork
+import com.michaeltchuang.seedvault.sdk.domain.model.LightClientProgress
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientStatus
 import com.michaeltchuang.seedvault.sdk.domain.model.StateProof
 import com.michaeltchuang.seedvault.sdk.domain.model.StateProofMessage
@@ -51,6 +52,13 @@ class LightClientRepository(
     suspend fun check(
         network: LightClientNetwork,
         maxProofs: Int = DEFAULT_MAX_PROOFS,
+    ): LightClientCheckResult = check(network, maxProofs) {}
+
+    /** [check], reporting each step to [onProgress] (on a background thread) so an app can show how far it is. */
+    suspend fun check(
+        network: LightClientNetwork,
+        maxProofs: Int,
+        onProgress: (LightClientProgress) -> Unit,
     ): LightClientCheckResult =
         withContext(Dispatchers.IO) {
             var status = client.getLightClientStatus(network.name)
@@ -58,7 +66,14 @@ class LightClientRepository(
             var proofs = 0
             while (proofs < maxProofs) {
                 val lastRound = status.nextRound + status.intervalSize - 1
+
+                fun progress(step: LightClientProgress.Step) =
+                    onProgress(
+                        LightClientProgress(network, step, proofs + 1, maxProofs, status.nextRound, lastRound, status.verifiedUpToRound),
+                    )
+                progress(LightClientProgress.Step.FETCHING)
                 val proof = fetcher.fetch(network, lastRound) ?: break
+                progress(LightClientProgress.Step.VERIFYING)
                 status = client.advanceLightClient(network.name, proof)
                 proofs++
             }

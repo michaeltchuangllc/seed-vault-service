@@ -1,5 +1,6 @@
 package com.michaeltchuang.seedvault.demo.ui
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -27,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -688,6 +690,21 @@ private fun SeedAddressSection(
         Button(onClick = onSendZero, modifier = Modifier.weight(1f), enabled = enabled) {
             Text("Send 0 ALGO")
         }
+    }
+    OutlinedButton(
+        onClick = {
+            val url = AlgorandRepository.testnetDispenserUrl(address)
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (e: ActivityNotFoundException) {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("TestNet dispenser link", url))
+                Toast.makeText(context, "No browser here, dispenser link copied", Toast.LENGTH_LONG).show()
+            }
+        },
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    ) {
+        Text("Get TestNet ALGO (dispenser)")
     }
 }
 

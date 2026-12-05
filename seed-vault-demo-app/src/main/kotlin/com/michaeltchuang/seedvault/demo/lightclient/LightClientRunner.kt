@@ -6,6 +6,7 @@ import com.michaeltchuang.seedvault.sdk.data.repository.AlgodStateProofFetcher
 import com.michaeltchuang.seedvault.sdk.data.repository.LightClientRepository
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientCheckResult
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientNetwork
+import com.michaeltchuang.seedvault.sdk.domain.model.LightClientProgress
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientStatus
 import kotlinx.coroutines.CancellationException
 
@@ -21,8 +22,14 @@ class LightClientRunner(
     private val appContext = context.applicationContext
     private val log = LightClientLog.get(appContext)
 
-    /** Checks each of [networks] in turn. A failure on one is logged and does not stop the next. */
-    suspend fun check(networks: List<LightClientNetwork> = LightClientNetwork.entries) {
+    /**
+     * Checks each of [networks] in turn. A failure on one is logged and does not stop the next.
+     * [onProgress] hears each step, for a screen to show.
+     */
+    suspend fun check(
+        networks: List<LightClientNetwork> = LightClientNetwork.entries,
+        onProgress: (LightClientProgress) -> Unit = {},
+    ) {
         val client = SeedVaultServiceClient(appContext)
         val fetcher = AlgodStateProofFetcher()
         try {
@@ -32,7 +39,7 @@ class LightClientRunner(
                 val message =
                     bound.exceptionOrNull()?.let { "Check failed: Seed Vault Service is not reachable (${it.message})" }
                         ?: try {
-                            "Checked: " + describe(repository.check(network))
+                            "Checked: " + describe(repository.check(network, LightClientRepository.DEFAULT_MAX_PROOFS, onProgress))
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Throwable) {
@@ -47,7 +54,10 @@ class LightClientRunner(
     }
 
     /** Starts the light client of [network] again from its anchor, then checks it so it catches up. */
-    suspend fun reset(network: LightClientNetwork) {
+    suspend fun reset(
+        network: LightClientNetwork,
+        onProgress: (LightClientProgress) -> Unit = {},
+    ) {
         val client = SeedVaultServiceClient(appContext)
         val fetcher = AlgodStateProofFetcher()
         try {
@@ -56,7 +66,8 @@ class LightClientRunner(
                     client.bindAsync()
                     val repository = LightClientRepository(client, fetcher)
                     val started = repository.reset(network)
-                    "Reset: started again at round ${started.nextRound}, " + describe(repository.check(network))
+                    "Reset: started again at round ${started.nextRound}, " +
+                        describe(repository.check(network, LightClientRepository.DEFAULT_MAX_PROOFS, onProgress))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {

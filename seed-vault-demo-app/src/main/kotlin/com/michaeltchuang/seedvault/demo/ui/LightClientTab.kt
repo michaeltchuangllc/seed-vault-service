@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -18,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.michaeltchuang.seedvault.demo.ui.viewmodel.LightClientNetworkState
 import com.michaeltchuang.seedvault.demo.ui.viewmodel.LightClientViewModel
+import com.michaeltchuang.seedvault.sdk.domain.model.LightClientProgress
 import java.text.DateFormat
 import java.util.Date
 
@@ -44,7 +46,14 @@ internal fun ColumnScope.LightClientTab(viewModel: LightClientViewModel = viewMo
         enabled = !uiState.busy,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(if (uiState.busy) "Working..." else "Verify latest state proofs now")
+        val running = uiState.networks.firstNotNullOfOrNull { it.progress }
+        Text(
+            when {
+                running != null -> "Working on ${running.network.label}..."
+                uiState.busy -> "Working..."
+                else -> "Verify latest state proofs now"
+            },
+        )
     }
 }
 
@@ -76,6 +85,7 @@ private fun NetworkCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            network.progress?.let { CheckProgress(it) }
             network.lastCheck?.let {
                 Text(
                     text = "${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(it.time))}\n${it.message}",
@@ -86,4 +96,26 @@ private fun NetworkCard(
             OutlinedButton(onClick = onReset, enabled = !busy, modifier = Modifier.padding(top = 12.dp)) { Text("Reset") }
         }
     }
+}
+
+/** A bar for the share of the check done, and which proof is being fetched or verified. */
+@Composable
+private fun CheckProgress(progress: LightClientProgress) {
+    LinearProgressIndicator(
+        progress = { progress.fraction },
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    )
+    val action =
+        when (progress.step) {
+            LightClientProgress.Step.FETCHING -> "Downloading"
+            LightClientProgress.Step.VERIFYING -> "Seed Vault verifying"
+        }
+    Text(
+        text =
+            "$action state proof ${progress.proof} of up to ${progress.maxProofs}\n" +
+                "Rounds ${progress.firstRound} to ${progress.lastRound} " +
+                "(verified so far: ${progress.verifiedUpToRound})",
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }

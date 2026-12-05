@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,19 +71,22 @@ fun ConfirmSignScreen(
         LaunchedEffect(Unit) { coordinator.resolve(requestId, false) }
     }
     if (lookup !is SeedLookup.Done || lookup.seed == null) return
-    // The sheet is what the user sees on top of the calling app, dismissing it is a no
-    ModalBottomSheet(
-        onDismissRequest = { coordinator.resolve(requestId, false) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        ConfirmSignContent(
-            request = request,
-            seedName = lookup.seed.name,
-            onApproved = { coordinator.resolve(requestId, true) },
-            onDeny = { coordinator.resolve(requestId, false) },
-            modifier = modifier,
-        )
+    // A dialog in the middle of the screen, on top of the calling app, so it is not missed on a large or tall
+    // screen. Dismissing it is a no
+    BasicAlertDialog(onDismissRequest = { coordinator.resolve(requestId, false) }) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            tonalElevation = 6.dp,
+        ) {
+            ConfirmSignContent(
+                request = request,
+                seedName = lookup.seed.name,
+                onApproved = { coordinator.resolve(requestId, true) },
+                onDeny = { coordinator.resolve(requestId, false) },
+                modifier = modifier,
+            )
+        }
     }
 }
 
@@ -108,7 +111,7 @@ private fun ConfirmSignContent(
             title = stringResource(R.string.confirm_sign_auth_title),
             subtitle = request.description,
         )
-    Column(modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(24.dp)) {
         Text(
             text = stringResource(R.string.confirm_sign_title, request.appLabel),
             style = MaterialTheme.typography.headlineMedium,

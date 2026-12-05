@@ -53,9 +53,12 @@ const DEFAULT_DEVICE_PATH: &str = "VSOCK:200:0";
 const KERNEL_DEVICE_PATH: &str = "/dev/trusty-ipc-dev0";
 /// Must match `PORT` in `trusty/app/seed_vault_ta/main.rs`.
 const DEFAULT_SERVICE_NAME: &str = "com.michaeltchuang.seedvault.seed_vault_ta";
-/// Must be >= `MAX_MSG_SIZE` in `trusty/app/seed_vault_ta/main.rs`; also the
-/// most a request may be.
+/// Size of the buffer a response is read into. Must be >= `MAX_MSG_SIZE` in
+/// `trusty/app/seed_vault_ta/main.rs`.
 const MAX_MESSAGE_SIZE: usize = 4096;
+/// The most a request may be: the Linux `trusty-ipc` driver refuses more with
+/// `EMSGSIZE` (see `seed_vault_wasm::client::MAX_MESSAGE_LEN`).
+const MAX_REQUEST_SIZE: usize = seed_vault_wasm::client::MAX_MESSAGE_LEN;
 const DEFAULT_TIMEOUT_MS: u32 = 10_000;
 
 // ---- Types ------------------------------------------------------------------
@@ -571,7 +574,7 @@ fn check_request_size(
     request: &[u8],
     payload_len: usize,
 ) -> Result<(), SeedVaultError> {
-    if request.len() > MAX_MESSAGE_SIZE || payload_len > u16::MAX as usize {
+    if request.len() > MAX_REQUEST_SIZE || payload_len > u16::MAX as usize {
         return Err(SeedVaultError::InvalidArgument {
             reason: format!("{name} too large for one seed_vault_ta message ({payload_len} bytes)"),
         });

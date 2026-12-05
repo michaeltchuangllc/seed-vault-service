@@ -73,3 +73,30 @@ sealed interface LightClientCheckResult {
         override val verifiedUpToRound: Long,
     ) : LightClientCheckResult
 }
+
+/**
+ * Where a [com.michaeltchuang.seedvault.sdk.data.repository.LightClientRepository.check] of [network] is, so an app
+ * can show it. Reported before each step of proof [proof] of at most [maxProofs] (1-based), which attests rounds
+ * [firstRound] to [lastRound]. [verifiedUpToRound] is what the light client had verified before this proof.
+ */
+data class LightClientProgress(
+    val network: LightClientNetwork,
+    val step: Step,
+    val proof: Int,
+    val maxProofs: Int,
+    val firstRound: Long,
+    val lastRound: Long,
+    val verifiedUpToRound: Long,
+) {
+    enum class Step {
+        /** Downloading the state proof from algod, or from the block that holds it for an older one. */
+        FETCHING,
+
+        /** The Seed Vault's Trusty applet is checking the proof. */
+        VERIFYING,
+    }
+
+    /** Share of this check done, 0 to 1, counting each proof as half fetching and half verifying. */
+    val fraction: Float
+        get() = ((proof - 1) + if (step == Step.VERIFYING) 0.5f else 0f) / maxProofs
+}

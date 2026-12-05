@@ -15,8 +15,13 @@ use crate::protocol::{
     self, decode_bytes_payload, decode_response, request, ErrorCode, ListedProgram, ResponseError,
 };
 
-/// Largest request `seed_vault_ta` accepts (one Trusty IPC message).
-pub const MAX_MESSAGE_LEN: usize = 4096;
+/// Largest request the client sends in one Trusty IPC message.
+///
+/// `seed_vault_ta` accepts 4096 bytes, but the Linux `trusty-ipc` driver
+/// keeps its 16-byte `tipc_msg_hdr` in the same page-sized buffer, so it
+/// refuses anything over 4080 with `EMSGSIZE` (errno 90). Full 4096-byte
+/// upload chunks failed on the i.MX95.
+pub const MAX_MESSAGE_LEN: usize = 4096 - 16;
 
 /// Why a [`Client`] call failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
