@@ -214,7 +214,7 @@ jobs:
         with:
           name: trusty-applet-binaries
           path: seed-vault-rs/build-output/
-          retention-days: 14
+          retention-days: ${{ github.ref_type == 'tag' && 88 || 8 }}
 
       # --- Cuttlefish security VM (trusty_security_vm.elf) -----------------
       #
@@ -298,4 +298,4 @@ jobs:
         with:
           name: trusty-security-vm-x86_64-userdebug
           path: seed-vault-rs/security-vm-output/
-          retention-days: 14
+          retention-days: ${{ github.ref_type == 'tag' && 88 || 8 }}

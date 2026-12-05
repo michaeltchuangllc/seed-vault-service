@@ -68,7 +68,7 @@ Push a `vX.Y.Z` tag. `.github/workflows/release.yml` builds and tests the applet
 | What | Where | To finish by hand |
 |---|---|---|
 | `com.michaeltchuang.seedvault:seed-vault-sdk` | Maven Central | Release the deployment in the Central Portal |
-| Applet binaries (zipped), `seed-vault-sdk-vX.Y.Z.aar` and `SHA256SUMS` | Draft GitHub release | Check and publish the draft |
+| Applet binaries | Artifacts of the workflow run (kept 88 days; 8 for runs that are not a tag) | Nothing; there is no GitHub release while in testing |
 
 The Android client is not released on its own: it is part of `seed-vault-service`.
 

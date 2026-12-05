@@ -60,7 +60,7 @@ Rules:
 - Building the service, or running tasks across all modules, needs `rustup`, `cargo-ndk` and an Android NDK. `seed-vault-sdk` and `seed-vault-demo-app` do not.
 - The applet and client must match. They share the wire format in `crates/seed_vault/src/protocol.rs` and the IPC port `com.michaeltchuang.seedvault.seed_vault_ta` (set in `trusty/app/seed_vault_ta/main.rs` and `crates/seed_vault_ffi/src/lib.rs`). Keep the applet UUID in `manifest.json`: its secure storage depends on the app's identity.
 - `algokit_crypto` comes from algokit-core's `f1024` branch, pinned by `Cargo.lock`. The Trusty build does not use Cargo; its workflows copy the crate with `trusty/algokit_crypto_dir.sh`.
-- One `vX.Y.Z` tag (`release.yml`) builds the applet for Cuttlefish and NXP i.MX95, runs the client's emulator tests (`trusty_client_test.yml`), publishes the SDK to Maven Central and drafts a GitHub release with the applet and the SDK `.aar`. The Central deployment and the draft are released by hand. The client is not published on its own. The app itself is published with the Play Store workflow, run on the tag.
+- One `vX.Y.Z` tag (`release.yml`) builds the applet for Cuttlefish and NXP i.MX95, runs the client's emulator tests (`trusty_client_test.yml`) and publishes the SDK to Maven Central. The applet stays as artifacts of the run (no GitHub release while in testing), and the Central deployment is released by hand. The client is not published on its own. The app itself is published with the Play Store workflow, run on the tag.
 - Passkey key derivation (`KeyDerivation`) is versioned: any change to its strings or algorithm moves every derived key, so bump `VERSION`.
 
 ## Demo client (`seed-vault-demo-app`)
