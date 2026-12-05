@@ -1,0 +1,30 @@
+# Releases everything from one `vX.Y.Z` tag:
+#   - the Trusty applet (Cuttlefish and NXP i.MX95), kept as artifacts of the run
+#   - seed-vault-sdk to Maven Central
+# Nothing is published unless every build and test passes. The Maven Central
+# deployment waits to be released by hand. There is no GitHub release while the
+# applet is still in testing.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  trusty-client-test:
+    uses: ./.github/workflows/trusty_client_test.yml
+
+  applet-cuttlefish:
+    uses: ./.github/workflows/cuttlefish_ci.yml
+
+  applet-nxp:
+    uses: ./.github/workflows/nxp95_ci.yml
+
+  publish-seed-vault-sdk:
+    needs: [trusty-client-test, applet-cuttlefish, applet-nxp]
+    uses: ./.github/workflows/publish-sdk-maven.yml
+    secrets: inherit

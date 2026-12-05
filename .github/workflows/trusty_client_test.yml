@@ -1,0 +1,44 @@
+name: Test Trusty client on an emulator
+
+# Runs the instrumented tests of `:trusty_seed_vault`, which load its native
+# library on Android. Android CI already builds the module and runs its unit
+# tests and lint, but has no emulator.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["seed-vault-rs/**", "gradle/**", "*.gradle.kts", ".github/actions/**", ".github/workflows/trusty_client_test.yml"]
+  pull_request:
+    paths: ["seed-vault-rs/**", "gradle/**", "*.gradle.kts", ".github/actions/**", ".github/workflows/trusty_client_test.yml"]
+
+jobs:
+  instrumented-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Rust for Android
+        uses: ./.github/actions/setup-rust-android
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Gradle builds the Rust first (`buildRust`)
+      - name: Android Test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: ./gradlew :trusty_seed_vault:connectedAndroidTest

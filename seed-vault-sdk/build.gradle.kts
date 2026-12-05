@@ -57,7 +57,7 @@ dependencies {
 
 mavenPublishing {
     coordinates(
-        "com.michaeltchuang.algokit.seedvault",
+        "com.michaeltchuang.seedvault",
         "seed-vault-sdk",
         System.getenv("VERSION_TAG") ?: "0.0.1",
     )
@@ -69,8 +69,8 @@ mavenPublishing {
 
         licenses {
             license {
-                name.set("GPL-3.0 License")
-                url.set("https://opensource.org/licenses/GPL-3.0")
+                name.set("MIT License")
+                url.set("https://opensource.org/licenses/MIT")
             }
         }
 

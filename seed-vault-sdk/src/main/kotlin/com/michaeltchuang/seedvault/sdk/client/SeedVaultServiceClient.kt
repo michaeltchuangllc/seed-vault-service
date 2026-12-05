@@ -11,6 +11,9 @@ import com.michaeltchuang.seedvault.sdk.domain.model.LightClientStatus
 import com.michaeltchuang.seedvault.sdk.domain.model.SeedVaultSeed
 import com.michaeltchuang.seedvault.sdk.domain.model.StateProof
 import com.michaeltchuang.seedvault.service.ISeedVaultService
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -25,11 +28,19 @@ class SeedVaultServiceClient(
 ) {
     private var service: ISeedVaultService? = null
     private var connection: ServiceConnection? = null
+    private val _connected = MutableStateFlow(false)
+
+    /**
+     * Whether calls can reach the service right now. It turns false when the service goes away, for example
+     * when Seed Vault Service is updated or its process dies; [bindAsync] connects again.
+     */
+    val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Bind to the service, or return the existing connection.
+     * Bind to the service, or return the existing connection. A connection whose service went away is
+     * replaced, so calling this before each use is enough to recover from an update of Seed Vault Service.
      * Throws if the service app is not installed or this app lacks the ACCESS_SEED_VAULT permission.
      */
     suspend fun bindAsync(): ISeedVaultService =
@@ -38,6 +49,8 @@ class SeedVaultServiceClient(
                 continuation.resume(it)
                 return@suspendCancellableCoroutine
             }
+            // Bound but the service is gone: start over rather than keep a second binding
+            unbind()
 
             val newConnection =
                 object : ServiceConnection {
@@ -48,12 +61,32 @@ class SeedVaultServiceClient(
                         Log.d(TAG, "Service connected")
                         val svc = ISeedVaultService.Stub.asInterface(binder)
                         service = svc
+                        _connected.value = true
                         if (continuation.isActive) continuation.resume(svc)
                     }
 
+                    /** The process died; Android binds again by itself when the service restarts. */
                     override fun onServiceDisconnected(name: ComponentName?) {
                         Log.d(TAG, "Service disconnected")
                         service = null
+                        _connected.value = false
+                    }
+
+                    /** The binding will not come back (e.g. Seed Vault Service was updated): drop it. */
+                    override fun onBindingDied(name: ComponentName?) {
+                        Log.d(TAG, "Service binding died")
+                        if (connection === this) unbind()
+                        if (continuation.isActive) {
+                            continuation.resumeWithException(IllegalStateException("Seed Vault Service binding died"))
+                        }
+                    }
+
+                    override fun onNullBinding(name: ComponentName?) {
+                        Log.w(TAG, "Service returned no binder")
+                        if (connection === this) unbind()
+                        if (continuation.isActive) {
+                            continuation.resumeWithException(IllegalStateException("Seed Vault Service returned no binder"))
+                        }
                     }
                 }
 
@@ -78,14 +111,15 @@ class SeedVaultServiceClient(
         }
 
     fun unbind() {
+        service = null
+        _connected.value = false
         val current = connection ?: return
+        connection = null
         try {
             context.unbindService(current)
         } catch (e: IllegalArgumentException) {
             Log.w(TAG, "Not bound to service", e)
         }
-        connection = null
-        service = null
     }
 
     fun isConnected(): Boolean = service != null

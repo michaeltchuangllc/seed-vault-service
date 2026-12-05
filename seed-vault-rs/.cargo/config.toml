@@ -1,0 +1,8 @@
+[alias]
+pkg = ["run", "--bin", "build_pkgs", "--"]
+
+# Apple minimum OS versions: without them rustc links for older defaults than
+# `cc` compiles C deps (`algorand-falcon`) for, which fails on newer Xcode.
+[env]
+IPHONEOS_DEPLOYMENT_TARGET = "15.0"
+MACOSX_DEPLOYMENT_TARGET = "12.0"

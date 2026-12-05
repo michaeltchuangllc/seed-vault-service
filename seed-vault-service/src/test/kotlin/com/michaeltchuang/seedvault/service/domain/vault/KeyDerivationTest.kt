@@ -66,7 +66,7 @@ class KeyDerivationTest {
         listOf("TX", "TG", "Program", "ProgData", "MX").forEach {
             assertFalse("Starts with $it", message.decodeToString().startsWith(it))
         }
-        assertTrue(message.decodeToString().startsWith("algokit-seedvault-derive-v${KeyDerivation.VERSION}"))
+        assertTrue(message.decodeToString().startsWith("trusty-seedvault-derive-v${KeyDerivation.VERSION}"))
     }
 
     @Test

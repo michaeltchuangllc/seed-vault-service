@@ -1,0 +1,19 @@
+target/
+
+# Native libraries and Kotlin bindings built by `cargo pkg seed_vault native`
+/packages/android/*/src/main/jniLibs/
+/packages/android/*/src/main/kotlin/
+/packages/android/*/src/test/resources/
+
+# Crate sources fetched by trusty/fetch_vendor_crates.sh. Only the
+# hand-written rules.mk files are checked in.
+/trusty/vendor/*/*
+!/trusty/vendor/*/rules.mk
+!/trusty/vendor/algorand_falcon/c/
+
+# Trusty CI build directories
+/trusty-manifest/
+/build-output/
+/security-vm-output/
+/nxp-keys/
+/nxp-output/

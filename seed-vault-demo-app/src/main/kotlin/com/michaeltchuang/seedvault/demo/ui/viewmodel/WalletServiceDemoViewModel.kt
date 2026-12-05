@@ -20,6 +20,7 @@ import com.michaeltchuang.seedvault.sdk.domain.model.SeedVaultSeed
 import com.michaeltchuang.seedvault.sdk.domain.model.SolanaSeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -82,6 +83,7 @@ class WalletServiceDemoViewModel(
     init {
         // Auto-connect on start
         connectToService()
+        observeServiceConnection()
 
         // Observe Seed Vault content changes to auto-refresh UI
         observeSeedVaultContentChanges()
@@ -116,6 +118,45 @@ class WalletServiceDemoViewModel(
     }
 
     /**
+     * Mirrors the connection in the UI. When it drops after having worked (Seed Vault Service was updated
+     * or its process died), connects again so the user does not have to tap Connect.
+     */
+    private fun observeServiceConnection() {
+        viewModelScope.launch {
+            var wasConnected = false
+            seedVaultClient.connected.collect { connected ->
+                _uiState.update { it.copy(serviceConnected = connected) }
+                if (wasConnected && !connected) reconnect()
+                wasConnected = connected
+            }
+        }
+    }
+
+    /**
+     * Connects again after the connection dropped. While Seed Vault Service is being updated a new binding dies
+     * straight away, so it waits a little longer before each try.
+     */
+    private fun reconnect() {
+        viewModelScope.launch {
+            for (attempt in 1..RECONNECT_ATTEMPTS) {
+                delay(RECONNECT_DELAY_MS * attempt)
+                if (seedVaultClient.isConnected()) return@launch
+                Log.i("WalletServiceDemo", "Seed Vault Service connection lost, connecting again (try $attempt)")
+                try {
+                    seedVaultClient.bindAsync()
+                    _uiState.update { it.copy(errorMessage = null) }
+                    return@launch
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("WalletServiceDemo", "Reconnect try $attempt failed", e)
+                }
+            }
+            _uiState.update { it.copy(errorMessage = "Lost the connection to Seed Vault Service, tap Connect") }
+        }
+    }
+
+    /**
      * Fetch the Falcon-1024 seeds this app is authorized to use from Seed Vault Service, then the
      * TestNet balance of each of their accounts.
      */
@@ -129,6 +170,7 @@ class WalletServiceDemoViewModel(
 
         viewModelScope.launch {
             try {
+                seedVaultClient.bindAsync()
                 val seeds = withContext(Dispatchers.IO) { seedVaultClient.getAuthorizedSeeds() }
                 _uiState.update {
                     it.copy(
@@ -283,6 +325,8 @@ class WalletServiceDemoViewModel(
             _uiState.update { it.copy(loading = true, errorMessage = null) }
             viewModelScope.launch {
                 try {
+                    // The service may have gone away while the user approved (e.g. it was updated)
+                    seedVaultClient.bindAsync()
                     onSigned(sign())
                 } catch (e: CancellationException) {
                     throw e
@@ -797,6 +841,8 @@ class WalletServiceDemoViewModel(
 
     companion object {
         private const val SIGN_DEMO_MESSAGE = "Hello from serviceDemoApp"
+        private const val RECONNECT_ATTEMPTS = 5
+        private const val RECONNECT_DELAY_MS = 1_000L
     }
 }
 

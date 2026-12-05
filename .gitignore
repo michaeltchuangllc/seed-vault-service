@@ -36,3 +36,6 @@ google-services.json
 
 # Play Store publishing
 service-account.json
+
+# macOS Finder metadata
+.DS_Store

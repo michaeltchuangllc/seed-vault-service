@@ -7,6 +7,7 @@ import com.michaeltchuang.seedvault.demo.lightclient.LightClientCheck
 import com.michaeltchuang.seedvault.demo.lightclient.LightClientLog
 import com.michaeltchuang.seedvault.demo.lightclient.LightClientRunner
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientNetwork
+import com.michaeltchuang.seedvault.sdk.domain.model.LightClientProgress
 import com.michaeltchuang.seedvault.sdk.domain.model.LightClientStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,8 @@ data class LightClientNetworkState(
     /** Why the status could not be read, e.g. the Seed Vault app has no Trusty applet. */
     val error: String? = null,
     val lastCheck: LightClientCheck? = null,
+    /** How far the running check of this network is, null when none runs. */
+    val progress: LightClientProgress? = null,
 )
 
 data class LightClientUiState(
@@ -64,9 +67,9 @@ class LightClientViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(busy = true) }
             try {
-                runner.reset(network)
+                runner.reset(network, ::showProgress)
             } finally {
-                _uiState.update { it.copy(busy = false) }
+                endProgress()
             }
         }
     }
@@ -75,10 +78,26 @@ class LightClientViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(busy = true) }
             try {
-                runner.check()
+                runner.check(onProgress = ::showProgress)
             } finally {
-                _uiState.update { it.copy(busy = false) }
+                endProgress()
             }
         }
+    }
+
+    /** Called on a background thread; [MutableStateFlow.update] is safe there. */
+    private fun showProgress(progress: LightClientProgress) {
+        _uiState.update { state ->
+            state.copy(
+                networks =
+                    state.networks.map {
+                        it.copy(progress = if (it.network == progress.network) progress else null)
+                    },
+            )
+        }
+    }
+
+    private fun endProgress() {
+        _uiState.update { state -> state.copy(busy = false, networks = state.networks.map { it.copy(progress = null) }) }
     }
 }

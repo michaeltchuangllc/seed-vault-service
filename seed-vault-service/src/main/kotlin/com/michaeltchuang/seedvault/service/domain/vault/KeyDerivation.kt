@@ -21,7 +21,7 @@ import javax.crypto.spec.SecretKeySpec
  */
 internal object KeyDerivation {
     /** Version of this derivation, reported to apps as `deriveKeyMaterialVersion`. */
-    const val VERSION = 1
+    const val VERSION = 2
 
     /** Domains must start with this, so the derivation cannot be used for another purpose. */
     const val DOMAIN_PREFIX = "passkey/"
@@ -32,13 +32,13 @@ internal object KeyDerivation {
     const val MAX_INFO_BYTES = 1024
 
     private const val HMAC = "HmacSHA512"
-    private val SALT = "algokit-seedvault-derive-v$VERSION".encodeToByteArray()
+    private val SALT = "trusty-seedvault-derive-v$VERSION".encodeToByteArray()
 
     /**
      * Starts the signed message. It must not start with a signing-domain prefix the vault refuses
-     * (`TX`, `TG`, `Program`, `ProgData`, `MX`), which "algokit..." does not.
+     * (`TX`, `TG`, `Program`, `ProgData`, `MX`), which "trusty..." does not.
      */
-    private val MESSAGE_PREFIX = "algokit-seedvault-derive-v$VERSION".encodeToByteArray()
+    private val MESSAGE_PREFIX = "trusty-seedvault-derive-v$VERSION".encodeToByteArray()
 
     /** Throws [IllegalArgumentException] for a request the vault refuses. */
     fun requireValid(

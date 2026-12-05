@@ -29,6 +29,8 @@ jobs:
           distribution: "zulu"
           java-version: "21"
           cache: "gradle"
+      - name: "Set up Rust for Android"
+        uses: ./.github/actions/setup-rust-android
       - name: "Run Unit Tests"
         run: ./gradlew testDebugUnitTest
       - name: "Archive Unit Tests Report"
@@ -51,6 +53,8 @@ jobs:
           distribution: "zulu"
           java-version: "21"
           cache: "gradle"
+      - name: "Set up Rust for Android"
+        uses: ./.github/actions/setup-rust-android
       - name: "Run ktlint And Lint"
         run: ./gradlew ktlintCheck lintDebug
       - name: "Archive Lint Results"
@@ -73,5 +77,7 @@ jobs:
           distribution: "zulu"
           java-version: "21"
           cache: "gradle"
+      - name: "Set up Rust for Android"
+        uses: ./.github/actions/setup-rust-android
       - name: "Assemble Debug"
         run: ./gradlew :seed-vault-service:assembleDebug :seed-vault-sdk:assembleDebug :seed-vault-demo-app:assembleDebug
