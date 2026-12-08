@@ -52,7 +52,7 @@ const DEFAULT_DEVICE_PATH: &str = "VSOCK:200:0";
 /// The kernel Trusty IPC device node on targets with a Trusty-enabled kernel.
 const KERNEL_DEVICE_PATH: &str = "/dev/trusty-ipc-dev0";
 /// Must match `PORT` in `trusty/app/seed_vault_ta/main.rs`.
-const DEFAULT_SERVICE_NAME: &str = "com.michaeltchuang.seedvault.seed_vault_ta";
+const DEFAULT_SERVICE_NAME: &str = "io.github.michaeltchuangllc.seedvault.seed_vault_ta";
 /// Size of the buffer a response is read into. Must be >= `MAX_MSG_SIZE` in
 /// `trusty/app/seed_vault_ta/main.rs`.
 const MAX_MESSAGE_SIZE: usize = 4096;

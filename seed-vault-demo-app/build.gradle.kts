@@ -7,14 +7,14 @@ plugins {
 }
 
 android {
-    namespace = "com.michaeltchuang.seedvault.demo"
+    namespace = "io.github.michaeltchuangllc.seedvault.demo"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
             .toInt()
 
     defaultConfig {
-        applicationId = "com.michaeltchuang.seedvault.demo"
+        applicationId = "io.github.michaeltchuangllc.seedvault.demo"
         minSdk =
             libs.versions.android.minSdk
                 .get()

@@ -20,8 +20,6 @@ These are checked in as local `.aar` files in `seed-vault-service/libs/` and ref
 
 ## seed-vault-rs
 
-Imported from the `trusty` branch of algokit-core ([algokit-core#356](https://github.com/algorandecosystem/algokit-core/pull/356), commit `c4ab152`), by way of [PhearZero/seed-vault-service](https://github.com/PhearZero/seed-vault-service/tree/feat/seed-vault-packer).
-
 | Path | What it is |
 |---|---|
 | `crates/seed_vault` | The applet's logic: IPC protocol, account creation, storage trait. `no_std`. |
@@ -67,7 +65,7 @@ Push a `vX.Y.Z` tag. `.github/workflows/release.yml` builds and tests the applet
 
 | What | Where | To finish by hand |
 |---|---|---|
-| `com.michaeltchuang.seedvault:seed-vault-sdk` | Maven Central | Release the deployment in the Central Portal |
+| `io.github.michaeltchuangllc.seedvault:seed-vault-sdk` | Maven Central | Release the deployment in the Central Portal |
 | Applet binaries | Artifacts of the workflow run (kept 88 days; 8 for runs that are not a tag) | Nothing; there is no GitHub release while in testing |
 
 The Android client is not released on its own: it is part of `seed-vault-service`.
@@ -131,4 +129,4 @@ Install `seed-vault-service` before `seed-vault-demo-app` so the permission exis
 
 ## License
 
-[MIT](LICENSE). `seed-vault-rs` includes code from [algokit-core](https://github.com/algorandecosystem/algokit-core), whose copyright notice is kept in the license file.
+[MIT](LICENSE). `seed-vault-rs` depends on code from [algokit-core](https://github.com/algorandecosystem/algokit-core), whose copyright notice is kept in the license file.

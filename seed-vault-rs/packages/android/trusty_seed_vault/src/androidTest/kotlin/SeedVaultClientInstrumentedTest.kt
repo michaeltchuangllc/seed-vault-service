@@ -17,7 +17,7 @@ class SeedVaultClientInstrumentedTest {
         for (devicePath in listOf("VSOCK:200:0", "/dev/trusty-ipc-dev0")) {
             val client = SeedVaultClient.withConfig(
                 devicePath,
-                "com.michaeltchuang.seedvault.seed_vault_ta",
+                "io.github.michaeltchuangllc.seedvault.seed_vault_ta",
                 2_000u,
             )
             val status = client.status()
