@@ -8,10 +8,7 @@ plugins {
 
 android {
     namespace = "io.github.michaeltchuangllc.seedvault.demo"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdkVersion("android-${libs.versions.android.compileSdk.get()}")
 
     defaultConfig {
         applicationId = "io.github.michaeltchuangllc.seedvault.demo"
@@ -23,8 +20,13 @@ android {
             libs.versions.android.targetSdk
                 .get()
                 .toInt()
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode =
+            libs.versions.demoApp.versionCode
+                .get()
+                .toInt()
+        versionName =
+            libs.versions.demoApp.versionName
+                .get()
     }
 
     buildTypes {

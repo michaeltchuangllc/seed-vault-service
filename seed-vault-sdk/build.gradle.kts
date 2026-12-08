@@ -9,10 +9,7 @@ plugins {
 
 android {
     namespace = "io.github.michaeltchuangllc.seedvault.sdk"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdkVersion("android-${libs.versions.android.compileSdk.get()}")
 
     defaultConfig {
         minSdk =
