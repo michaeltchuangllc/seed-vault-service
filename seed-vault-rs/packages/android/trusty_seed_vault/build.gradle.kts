@@ -12,10 +12,10 @@ plugins {
   alias(libs.plugins.maven.publish)
 }
 
-group = "com.michaeltchuang"
+group = "io.github.michaeltchuangllc"
 
 android {
-  namespace = "com.michaeltchuang.seed_vault"
+  namespace = "io.github.michaeltchuangllc.seed_vault"
   compileSdk = 36
 
   defaultConfig {
@@ -69,7 +69,7 @@ dependencies {
 
 mavenPublishing {
   coordinates(
-    "com.michaeltchuang",
+    "io.github.michaeltchuangllc",
     "trusty-seed-vault",
     System.getenv("VERSION_TAG") ?: "0.0.1-SNAPSHOT"
   )

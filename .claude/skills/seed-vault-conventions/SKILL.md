@@ -11,9 +11,9 @@ Clean architecture, MVI with `StateDelegate`/`EventDelegate` (from `wallet-sdk-c
 
 | Module | What it is |
 |---|---|
-| `seed-vault-service` | Android-only Seed Vault app (`com.michaeltchuang.seedvault.service`). Create/import 25-word Falcon-1024 seeds, view the phrase, authorize apps, bound AIDL service. Own theme (`SeedVaultTheme`). |
-| `seed-vault-sdk` | UI-free Android client library (`com.michaeltchuang.seedvault.sdk`), published to Maven Central as `com.michaeltchuang.seedvault:seed-vault-sdk`. Holds the AIDL copy, the service and Solana clients (`client/`), the Algorand and Solana repositories (`data/repository`) and their models. |
-| `seed-vault-demo-app` | Android-only sample wallet (`com.michaeltchuang.seedvault.demo`), UI only, built on `seed-vault-sdk`. Algorand tab talks to `seed-vault-service` over AIDL, Solana tab to the Solana Mobile Seed Vault. |
+| `seed-vault-service` | Android-only Seed Vault app (`io.github.michaeltchuangllc.seedvault.service`). Create/import 25-word Falcon-1024 seeds, view the phrase, authorize apps, bound AIDL service. Own theme (`SeedVaultTheme`). |
+| `seed-vault-sdk` | UI-free Android client library (`io.github.michaeltchuangllc.seedvault.sdk`), published to Maven Central as `io.github.michaeltchuangllc.seedvault:seed-vault-sdk`. Holds the AIDL copy, the service and Solana clients (`client/`), the Algorand and Solana repositories (`data/repository`) and their models. |
+| `seed-vault-demo-app` | Android-only sample wallet (`io.github.michaeltchuangllc.seedvault.demo`), UI only, built on `seed-vault-sdk`. Algorand tab talks to `seed-vault-service` over AIDL, Solana tab to the Solana Mobile Seed Vault. |
 | `:trusty_seed_vault` | The Trusty applet's Android client (`seed-vault-rs/packages/android/trusty_seed_vault`), compiled from Rust as part of the Gradle build. Only `seed-vault-service` depends on it. |
 | `seed-vault-rs` | Cargo workspace: the Trusty applet (`trusty/app/seed_vault_ta`), its crates, and the FFI crate behind `:trusty_seed_vault`. |
 
@@ -58,7 +58,7 @@ Rules:
 
 - `seed-vault-service` uses `implementation(project(":trusty_seed_vault"))`, so a service build always contains the client from the same commit. Do not check in its `.aar`, native libraries or Kotlin bindings: Gradle's `buildRust` task (`build_android_natives.sh`, `cargo pkg seed_vault native`) generates them. Never edit the bindings by hand.
 - Building the service, or running tasks across all modules, needs `rustup`, `cargo-ndk` and an Android NDK. `seed-vault-sdk` and `seed-vault-demo-app` do not.
-- The applet and client must match. They share the wire format in `crates/seed_vault/src/protocol.rs` and the IPC port `com.michaeltchuang.seedvault.seed_vault_ta` (set in `trusty/app/seed_vault_ta/main.rs` and `crates/seed_vault_ffi/src/lib.rs`). Keep the applet UUID in `manifest.json`: its secure storage depends on the app's identity.
+- The applet and client must match. They share the wire format in `crates/seed_vault/src/protocol.rs` and the IPC port `io.github.michaeltchuangllc.seedvault.seed_vault_ta` (set in `trusty/app/seed_vault_ta/main.rs` and `crates/seed_vault_ffi/src/lib.rs`). Keep the applet UUID in `manifest.json`: its secure storage depends on the app's identity.
 - `algokit_crypto` comes from algokit-core's `f1024` branch, pinned by `Cargo.lock`. The Trusty build does not use Cargo; its workflows copy the crate with `trusty/algokit_crypto_dir.sh`.
 - One `vX.Y.Z` tag (`release.yml`) builds the applet for Cuttlefish and NXP i.MX95, runs the client's emulator tests (`trusty_client_test.yml`) and publishes the SDK to Maven Central. The applet stays as artifacts of the run (no GitHub release while in testing), and the Central deployment is released by hand. The client is not published on its own. The app itself is published with the Play Store workflow, run on the tag.
 - Passkey key derivation (`KeyDerivation`) is versioned: any change to its strings or algorithm moves every derived key, so bump `VERSION`.

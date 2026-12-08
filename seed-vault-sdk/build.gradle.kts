@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.michaeltchuang.seedvault.sdk"
+    namespace = "io.github.michaeltchuangllc.seedvault.sdk"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
@@ -57,7 +57,7 @@ dependencies {
 
 mavenPublishing {
     coordinates(
-        "com.michaeltchuang.seedvault",
+        "io.github.michaeltchuangllc.seedvault",
         "seed-vault-sdk",
         System.getenv("VERSION_TAG") ?: "0.0.1",
     )
