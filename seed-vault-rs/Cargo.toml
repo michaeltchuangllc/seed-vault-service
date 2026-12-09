@@ -21,7 +21,7 @@ members = [
 # workflows build that same one. Move to the branch's latest with
 # `cargo update -p algokit_crypto`.
 algokit_crypto = { git = "https://github.com/algorandecosystem/algokit-core", branch = "f1024", default-features = false }
-uniffi = { version = "0.29.4" }
+uniffi = { version = "0.33.0" }
 base32 = { version = "0.5.1" }
 zeroize = { version = "1.8", features = ["derive"] }
 cryptoxide = { version = "0.4" }
