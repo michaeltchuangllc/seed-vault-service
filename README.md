@@ -1,4 +1,7 @@
 # seed-vault-service
+
+[![Maven Central - seed-vault-sdk](https://img.shields.io/maven-central/v/io.github.michaeltchuangllc.seedvault/seed-vault-sdk.svg?label=seed-vault-sdk)](https://central.sonatype.com/artifact/io.github.michaeltchuangllc.seedvault/seed-vault-sdk)
+
 Companion Android service for the Seed Vault Trusty applet.
 
 > [!WARNING]
@@ -10,6 +13,18 @@ Companion Android service for the Seed Vault Trusty applet.
 - **seed-vault-sdk**: UI-free Android client library for the Falcon-1024 Seed Vault service and the Solana Mobile Seed Vault, including AIDL, account access, networking and payment flows.
 - **seed-vault-demo-app**: Sample wallet that consumes `seed-vault-sdk` for its Algorand and Solana tabs.
 - **seed-vault-rs**: Rust side of the Seed Vault: the Trusty applet, its core crates and the Android client for it. A Cargo workspace; its Android client is also the Gradle module `:trusty_seed_vault` (see [seed-vault-rs](#seed-vault-rs)).
+
+## How to use the SDK
+
+Add the following to your `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation("io.github.michaeltchuangllc.seedvault:seed-vault-sdk:2026.4.0")
+}
+```
+
+> **Note:** Check [Maven Central](https://central.sonatype.com/artifact/io.github.michaeltchuangllc.seedvault/seed-vault-sdk) for the latest version. The Algorand features also need the `seed-vault-service` app installed on the device.
 
 ## Embedded libraries
 

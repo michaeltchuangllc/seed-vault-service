@@ -1,0 +1,44 @@
+version: 2
+updates:
+  # All Gradle modules, including :trusty_seed_vault, share gradle/libs.versions.toml.
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "08:00"
+      timezone: "America/Los_Angeles"
+    labels: ['dependabot']
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore"
+    groups:
+      # KSP and the Kotlin plugins have to move together.
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+  - package-ecosystem: cargo
+    directory: "/seed-vault-rs"
+    schedule:
+      interval: daily
+      time: "08:30"
+      timezone: "America/Los_Angeles"
+    labels: ['dependabot']
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore"
+    ignore:
+      # Pinned to algokit-core's f1024 branch and moved by hand.
+      - dependency-name: "algokit_crypto"
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: "America/Los_Angeles"
+    labels: ['dependabot']
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore"
