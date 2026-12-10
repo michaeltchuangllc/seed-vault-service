@@ -705,6 +705,11 @@ class WalletServiceDemoViewModel private constructor(
 
     // ==================== SOL Transfer Methods ====================
 
+    /** Sends 0 SOL from [account] to itself on DevNet, so a signature and explorer link can be checked. */
+    fun sendZeroSolTransfer(account: SolanaAccount) {
+        createTransferTransaction(account.publicKeyEncoded, account.publicKeyEncoded, 0.0)
+    }
+
     /**
      * Create a SOL transfer transaction (unsigned).
      * The SDK session owns the transaction; the UI launches the signing request.
@@ -842,21 +847,33 @@ class WalletServiceDemoViewModel private constructor(
         viewModelScope.launch {
             eventDelegate.sendEvent(
                 ViewModelEvent.SignSolanaMessage(
-                    messageBase64 = Base64.encodeToString(SIGN_DEMO_MESSAGE.toByteArray(), Base64.NO_WRAP),
+                    messageBase64 = solanaDemoMessageBase64(),
                     authToken = seed.authToken,
                     derivationPath = account.derivationPath,
                     accountName = account.name,
+                    publicKey = account.publicKeyEncoded,
                 ),
             )
         }
     }
 
+    fun solanaDemoMessageBase64(): String = Base64.encodeToString(SIGN_DEMO_MESSAGE.toByteArray(), Base64.NO_WRAP)
+
     fun onSolanaMessageSigned(
         accountName: String,
+        publicKey: String,
         signatureBase64: String,
+        verified: Boolean,
     ) {
+        // A message signature is off-chain, so there is no explorer link: it is checked against the account's key instead
         stateDelegate.updateState {
-            it.copy(solanaMessageResult = "Signed \"$SIGN_DEMO_MESSAGE\" with $accountName\nSignature (base64): $signatureBase64")
+            it.copy(
+                solanaMessageResult =
+                    "Signed \"$SIGN_DEMO_MESSAGE\" with $accountName\n" +
+                        "Signature verified against $publicKey: $verified\n" +
+                        "Signature (base64): $signatureBase64\n" +
+                        "(Off-chain: nothing is sent to the network. Use Send 0 SOL for an explorer link.)",
+            )
         }
     }
 
@@ -915,6 +932,7 @@ sealed interface ViewModelEvent {
         val authToken: Long,
         val derivationPath: Uri,
         val accountName: String,
+        val publicKey: String,
     ) : ViewModelEvent
 
     data class SignTransferTransaction(

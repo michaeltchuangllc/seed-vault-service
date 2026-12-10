@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import org.sol4k.PublicKey
 
 /**
  * Headless Solana Seed Vault access. Callers launch the returned intents and pass back their results.
@@ -203,6 +204,23 @@ class SolanaSeedVaultClient(
         resultCode: Int,
         data: Intent?,
     ): String = singleSignature(vendorCall { Wallet.onSignMessagesResult(resultCode, data) })
+
+    /**
+     * Checks a base64 [signatureBase64] of the base64 [messageBase64] against an account's base58 public key
+     * ([SolanaAccount.publicKeyEncoded]), for a signature from [messageSignatureResult]. False if it does not match
+     * or any input is malformed.
+     */
+    fun verifyMessageSignature(
+        publicKeyBase58: String,
+        messageBase64: String,
+        signatureBase64: String,
+    ): Boolean =
+        runCatching {
+            PublicKey(publicKeyBase58).verify(
+                Base64.decode(signatureBase64, Base64.DEFAULT),
+                Base64.decode(messageBase64, Base64.DEFAULT),
+            )
+        }.getOrDefault(false)
 
     private fun singleSignature(responses: List<SigningResponse?>): String {
         check(responses.size == 1) { "Expected exactly one signing response" }

@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: WalletServiceDemoViewModel by viewModels()
     private val solanaVaultClient by lazy { SolanaSeedVaultClient(this) }
     private var pendingConfirmation: ViewModelEvent.ConfirmSign? = null
-    private var pendingSolanaMessageAccount: String? = null
+    private var pendingSolanaMessageAccount: Pair<String, String>? = null
 
     companion object {
         private const val TAG = "MainActivity"
@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
             is ViewModelEvent.SignSolanaMessage -> {
                 try {
                     val intent = solanaVaultClient.signMessageIntent(event.messageBase64, event.authToken, event.derivationPath)
-                    pendingSolanaMessageAccount = event.accountName
+                    pendingSolanaMessageAccount = event.accountName to event.publicKey
                     startActivityForResult(intent, REQUEST_CODE_SIGN_SOLANA_MESSAGE)
                 } catch (e: Exception) {
                     viewModel.onSolanaMessageSigningFailed("Could not start message signing: ${e.message}")
@@ -146,10 +146,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
             REQUEST_CODE_SIGN_SOLANA_MESSAGE -> {
-                val accountName = pendingSolanaMessageAccount.orEmpty()
+                val (accountName, publicKey) = pendingSolanaMessageAccount ?: ("" to "")
                 pendingSolanaMessageAccount = null
                 try {
-                    viewModel.onSolanaMessageSigned(accountName, solanaVaultClient.messageSignatureResult(resultCode, data))
+                    val signature = solanaVaultClient.messageSignatureResult(resultCode, data)
+                    val verified =
+                        solanaVaultClient.verifyMessageSignature(publicKey, viewModel.solanaDemoMessageBase64(), signature)
+                    viewModel.onSolanaMessageSigned(accountName, publicKey, signature, verified)
                 } catch (e: Exception) {
                     viewModel.onSolanaMessageSigningFailed("Message signing failed: ${e.message}")
                     Log.e(TAG, "Message signing failed: ${e.message}")
