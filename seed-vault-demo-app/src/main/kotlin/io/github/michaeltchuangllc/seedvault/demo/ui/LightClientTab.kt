@@ -30,7 +30,7 @@ import java.util.Date
  */
 @Composable
 internal fun ColumnScope.LightClientTab(viewModel: LightClientViewModel = viewModel()) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
 
     Text(
         text =

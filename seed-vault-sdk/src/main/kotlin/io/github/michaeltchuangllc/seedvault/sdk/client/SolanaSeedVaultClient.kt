@@ -11,6 +11,7 @@ import android.util.Base64
 import com.solanamobile.seedvault.Bip32DerivationPath
 import com.solanamobile.seedvault.Bip44DerivationPath
 import com.solanamobile.seedvault.BipLevel
+import com.solanamobile.seedvault.SigningResponse
 import com.solanamobile.seedvault.Wallet
 import com.solanamobile.seedvault.WalletContractV1
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SeedVaultLimits
@@ -174,18 +175,36 @@ class SolanaSeedVaultClient(
         return Wallet.signTransaction(context, authToken, derivationPath, message)
     }
 
+    /** Creates a single-account message-signing intent from base64 message bytes (signed as-is, not a transaction). */
+    fun signMessageIntent(
+        messageBase64: String,
+        authToken: Long,
+        derivationPath: Uri,
+    ): Intent {
+        val message = Base64.decode(messageBase64, Base64.DEFAULT)
+        require(message.isNotEmpty()) { "Signing message must not be empty" }
+        return Wallet.signMessage(context, authToken, derivationPath, message)
+    }
+
     /** Returns the authorization token or throws if authorization failed or returned invalid data. */
     fun authorizationResult(
         resultCode: Int,
         data: Intent?,
     ): Long = vendorCall { Wallet.onAuthorizeSeedResult(resultCode, data) }
 
-    /** Returns one 64-byte signature as unwrapped base64; rejects missing or multiple results. */
+    /** Returns one 64-byte transaction signature as unwrapped base64; rejects missing or multiple results. */
     fun signatureResult(
         resultCode: Int,
         data: Intent?,
-    ): String {
-        val responses = vendorCall { Wallet.onSignTransactionsResult(resultCode, data) }
+    ): String = singleSignature(vendorCall { Wallet.onSignTransactionsResult(resultCode, data) })
+
+    /** Returns one 64-byte message signature as unwrapped base64; rejects missing or multiple results. */
+    fun messageSignatureResult(
+        resultCode: Int,
+        data: Intent?,
+    ): String = singleSignature(vendorCall { Wallet.onSignMessagesResult(resultCode, data) })
+
+    private fun singleSignature(responses: List<SigningResponse?>): String {
         check(responses.size == 1) { "Expected exactly one signing response" }
         val response = checkNotNull(responses.single()) { "Missing signing response" }
         val signatures = checkNotNull(response.signatures) { "Missing signatures" }

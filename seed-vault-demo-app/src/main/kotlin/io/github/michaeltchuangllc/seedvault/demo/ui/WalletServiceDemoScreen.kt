@@ -63,7 +63,7 @@ fun WalletServiceDemoScreen(
     viewModel: WalletServiceDemoViewModel = viewModel(),
     onAuthorizeApp: () -> Unit = {},
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold { padding ->
@@ -417,10 +417,12 @@ private fun ColumnScope.SolanaTab(
                         account = account,
                         seedName = seed.name,
                         balanceLoading = uiState.balanceLoading,
+                        onSignMessage = { viewModel.signSolanaDemoMessage(seed, account) },
                     )
                 }
             }
         }
+        uiState.solanaMessageResult?.let { ResultCard(it) }
     }
 }
 
@@ -717,6 +719,7 @@ fun FlatAccountCard(
     account: SolanaAccount,
     seedName: String,
     balanceLoading: Boolean,
+    onSignMessage: () -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -842,6 +845,11 @@ fun FlatAccountCard(
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onSignMessage, modifier = Modifier.fillMaxWidth()) {
+                Text("Sign message")
             }
         }
     }

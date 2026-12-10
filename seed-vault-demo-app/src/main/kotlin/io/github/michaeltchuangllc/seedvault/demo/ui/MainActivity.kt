@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: WalletServiceDemoViewModel by viewModels()
     private val solanaVaultClient by lazy { SolanaSeedVaultClient(this) }
     private var pendingConfirmation: ViewModelEvent.ConfirmSign? = null
+    private var pendingSolanaMessageAccount: String? = null
 
     companion object {
         private const val TAG = "MainActivity"
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         private const val REQUEST_CODE_SIGN_TRANSACTION = 101
         private const val REQUEST_CODE_AUTHORIZE_APP = 102
         private const val REQUEST_CODE_CONFIRM_SIGN = 103
+        private const val REQUEST_CODE_SIGN_SOLANA_MESSAGE = 104
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +42,7 @@ class MainActivity : ComponentActivity() {
         // Collect ViewModel events
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.viewModelEvents.collect { event ->
+                viewModel.viewEvent.collect { event ->
                     handleViewModelEvent(event)
                 }
             }
@@ -72,6 +74,16 @@ class MainActivity : ComponentActivity() {
                     pendingConfirmation = null
                     event.onDenied()
                     Log.e(TAG, "Could not open signing confirmation", e)
+                }
+            }
+            is ViewModelEvent.SignSolanaMessage -> {
+                try {
+                    val intent = solanaVaultClient.signMessageIntent(event.messageBase64, event.authToken, event.derivationPath)
+                    pendingSolanaMessageAccount = event.accountName
+                    startActivityForResult(intent, REQUEST_CODE_SIGN_SOLANA_MESSAGE)
+                } catch (e: Exception) {
+                    viewModel.onSolanaMessageSigningFailed("Could not start message signing: ${e.message}")
+                    Log.e(TAG, "Could not start message signing", e)
                 }
             }
             is ViewModelEvent.SignTransferTransaction -> {
@@ -131,6 +143,16 @@ class MainActivity : ComponentActivity() {
                     viewModel.markAccountsAsUserWallets(authToken)
                 } catch (e: Exception) {
                     Log.e(TAG, "Seed authorization failed: ${e.message}")
+                }
+            }
+            REQUEST_CODE_SIGN_SOLANA_MESSAGE -> {
+                val accountName = pendingSolanaMessageAccount.orEmpty()
+                pendingSolanaMessageAccount = null
+                try {
+                    viewModel.onSolanaMessageSigned(accountName, solanaVaultClient.messageSignatureResult(resultCode, data))
+                } catch (e: Exception) {
+                    viewModel.onSolanaMessageSigningFailed("Message signing failed: ${e.message}")
+                    Log.e(TAG, "Message signing failed: ${e.message}")
                 }
             }
             REQUEST_CODE_SIGN_TRANSACTION -> {
