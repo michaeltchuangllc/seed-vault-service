@@ -135,7 +135,7 @@ dependencies {
     implementation("app.perawallet:dP256:1.0.2")
     implementation("com.fasterxml.jackson.core:jackson-annotations:2.22")
     implementation("org.msgpack:jackson-dataformat-msgpack:0.9.12")
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.22.1")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.23.0")
     implementation("net.pwall.json:json-kotlin-schema:0.48")
     implementation("io.github.erdtman:java-json-canonicalization:1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0")
