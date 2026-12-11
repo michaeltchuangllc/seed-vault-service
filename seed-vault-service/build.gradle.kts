@@ -123,7 +123,7 @@ dependencies {
     implementation(files("libs/algokit_crypto.aar"))
     implementation(files("libs/algokit_transact.aar"))
     // Only used by the parts of wallet-sdk-core the vault does not call (the vault uses the Rust FFI above)
-    implementation("io.github.algorandecosystem:falcon-signatures-mobile-sdk:0.0.19")
+    implementation("io.github.algorandecosystem:falcon-signatures-mobile-sdk:0.1.0")
     implementation("cash.z.ecc.android:kotlin-bip39-jvm:1.0.9")
     implementation("org.bouncycastle:bcprov-jdk18on:1.84")
     implementation("androidx.credentials:credentials:1.6.0")
