@@ -136,7 +136,7 @@ dependencies {
     implementation("com.fasterxml.jackson.core:jackson-annotations:2.22")
     implementation("org.msgpack:jackson-dataformat-msgpack:0.9.12")
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.22.1")
-    implementation("net.pwall.json:json-kotlin-schema:0.48")
+    implementation("net.pwall.json:json-kotlin-schema:0.58")
     implementation("io.github.erdtman:java-json-canonicalization:1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0")
     implementation("com.ionspin.kotlin:bignum-jvm:0.3.10")
