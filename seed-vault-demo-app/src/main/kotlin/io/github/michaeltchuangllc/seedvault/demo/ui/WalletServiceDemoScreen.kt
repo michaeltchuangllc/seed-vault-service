@@ -418,6 +418,7 @@ private fun ColumnScope.SolanaTab(
                         balanceLoading = uiState.balanceLoading,
                         onSignMessage = { viewModel.signSolanaDemoMessage(seed, account) },
                         onSendZero = { viewModel.sendZeroSolTransfer(account) },
+                        onBatchSign = { viewModel.signSolanaDemoBatch(seed, account) },
                         enabled = !uiState.transferLoading,
                     )
                 }
@@ -778,6 +779,7 @@ fun FlatAccountCard(
     balanceLoading: Boolean,
     onSignMessage: () -> Unit,
     onSendZero: () -> Unit,
+    onBatchSign: () -> Unit,
     enabled: Boolean,
 ) {
     val context = LocalContext.current
@@ -915,6 +917,11 @@ fun FlatAccountCard(
                 Button(onClick = onSendZero, modifier = Modifier.weight(1f), enabled = enabled) {
                     Text("Send 0 SOL")
                 }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            // Two messages in one Seed Vault request: one approval, one signature each
+            Button(onClick = onBatchSign, modifier = Modifier.fillMaxWidth()) {
+                Text("Batch sign 2 messages")
             }
         }
     }

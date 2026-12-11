@@ -24,6 +24,7 @@ import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SeedVaultLimits
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SeedVaultSeed
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaAccount
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaSeed
+import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaSigningRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -871,6 +872,50 @@ class WalletServiceDemoViewModel private constructor(
         }
     }
 
+    /** Asks the UI to sign [SOLANA_BATCH_SIZE] messages with [account] in one Seed Vault request. */
+    fun signSolanaDemoBatch(
+        seed: SolanaSeed,
+        account: SolanaAccount,
+    ) {
+        stateDelegate.updateState { it.copy(solanaMessageResult = null) }
+        val requests =
+            (1..SOLANA_BATCH_SIZE).map { number ->
+                SolanaSigningRequest(
+                    payloadBase64 = Base64.encodeToString("$SIGN_DEMO_MESSAGE #$number".toByteArray(), Base64.NO_WRAP),
+                    derivationPaths = listOf(account.derivationPath),
+                )
+            }
+        viewModelScope.launch {
+            eventDelegate.sendEvent(
+                ViewModelEvent.SignSolanaBatch(
+                    authToken = seed.authToken,
+                    requests = requests,
+                    limits = stateDelegate.state.value.seedVaultLimits,
+                    accountName = account.name,
+                    publicKey = account.publicKeyEncoded,
+                ),
+            )
+        }
+    }
+
+    fun onSolanaBatchSigned(
+        accountName: String,
+        publicKey: String,
+        signatures: List<List<String>>,
+        verified: List<Boolean>,
+    ) {
+        stateDelegate.updateState {
+            it.copy(
+                solanaMessageResult =
+                    "Batch of ${signatures.size} messages signed with $accountName in one request\n" +
+                        signatures.indices.joinToString("\n") { index ->
+                            "#${index + 1} verified against $publicKey: ${verified[index]}\n" +
+                                "  ${signatures[index].joinToString()}"
+                        },
+            )
+        }
+    }
+
     fun solanaDemoMessageBase64(): String = Base64.encodeToString(SIGN_DEMO_MESSAGE.toByteArray(), Base64.NO_WRAP)
 
     fun onSolanaMessageSigned(
@@ -910,6 +955,7 @@ class WalletServiceDemoViewModel private constructor(
     }
 
     companion object {
+        private const val SOLANA_BATCH_SIZE = 2
         private const val SIGN_DEMO_MESSAGE = "Hello from serviceDemoApp"
         private const val RECONNECT_ATTEMPTS = 5
         private const val RECONNECT_DELAY_MS = 1_000L
@@ -945,6 +991,14 @@ sealed interface ViewModelEvent {
         val messageBase64: String,
         val authToken: Long,
         val derivationPath: Uri,
+        val accountName: String,
+        val publicKey: String,
+    ) : ViewModelEvent
+
+    data class SignSolanaBatch(
+        val authToken: Long,
+        val requests: List<SolanaSigningRequest>,
+        val limits: SeedVaultLimits?,
         val accountName: String,
         val publicKey: String,
     ) : ViewModelEvent

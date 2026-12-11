@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private val solanaVaultClient by lazy { SolanaSeedVaultClient(this) }
     private var pendingConfirmation: ViewModelEvent.ConfirmSign? = null
     private var pendingSolanaMessageAccount: Pair<String, String>? = null
+    private var pendingSolanaBatch: ViewModelEvent.SignSolanaBatch? = null
 
     companion object {
         private const val TAG = "MainActivity"
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
         private const val REQUEST_CODE_AUTHORIZE_APP = 102
         private const val REQUEST_CODE_CONFIRM_SIGN = 103
         private const val REQUEST_CODE_SIGN_SOLANA_MESSAGE = 104
+        private const val REQUEST_CODE_SIGN_SOLANA_BATCH = 105
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,6 +86,16 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Exception) {
                     viewModel.onSolanaMessageSigningFailed("Could not start message signing: ${e.message}")
                     Log.e(TAG, "Could not start message signing", e)
+                }
+            }
+            is ViewModelEvent.SignSolanaBatch -> {
+                try {
+                    val intent = solanaVaultClient.signMessagesIntent(event.authToken, event.requests, event.limits)
+                    pendingSolanaBatch = event
+                    startActivityForResult(intent, REQUEST_CODE_SIGN_SOLANA_BATCH)
+                } catch (e: Exception) {
+                    viewModel.onSolanaMessageSigningFailed("Could not start batch signing: ${e.message}")
+                    Log.e(TAG, "Could not start batch signing", e)
                 }
             }
             is ViewModelEvent.SignTransferTransaction -> {
@@ -156,6 +168,27 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Exception) {
                     viewModel.onSolanaMessageSigningFailed("Message signing failed: ${e.message}")
                     Log.e(TAG, "Message signing failed: ${e.message}")
+                }
+            }
+            REQUEST_CODE_SIGN_SOLANA_BATCH -> {
+                val batch = pendingSolanaBatch
+                pendingSolanaBatch = null
+                try {
+                    checkNotNull(batch) { "No batch signing request is pending" }
+                    val signatures = solanaVaultClient.batchMessageSignatureResult(resultCode, data)
+                    check(signatures.size == batch.requests.size) { "Expected ${batch.requests.size} responses" }
+                    val verified =
+                        batch.requests.mapIndexed { index, request ->
+                            solanaVaultClient.verifyMessageSignature(
+                                batch.publicKey,
+                                request.payloadBase64,
+                                signatures[index].first(),
+                            )
+                        }
+                    viewModel.onSolanaBatchSigned(batch.accountName, batch.publicKey, signatures, verified)
+                } catch (e: Exception) {
+                    viewModel.onSolanaMessageSigningFailed("Batch signing failed: ${e.message}")
+                    Log.e(TAG, "Batch signing failed: ${e.message}")
                 }
             }
             REQUEST_CODE_SIGN_TRANSACTION -> {

@@ -25,6 +25,17 @@ data class SolanaSeed(
 )
 
 /**
+ * One payload of a batch signing request and the accounts that sign it.
+ *
+ * @param payloadBase64 a serialized Solana transaction message, or the message bytes for message signing
+ * @param derivationPaths the accounts that sign this payload ([SolanaAccount.derivationPath]); one signature each
+ */
+data class SolanaSigningRequest(
+    val payloadBase64: String,
+    val derivationPaths: List<Uri>,
+)
+
+/**
  * Implementation limits for the Seed Vault.
  */
 data class SeedVaultLimits(

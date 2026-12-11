@@ -11,12 +11,14 @@ import android.util.Base64
 import com.solanamobile.seedvault.Bip32DerivationPath
 import com.solanamobile.seedvault.Bip44DerivationPath
 import com.solanamobile.seedvault.BipLevel
+import com.solanamobile.seedvault.SigningRequest
 import com.solanamobile.seedvault.SigningResponse
 import com.solanamobile.seedvault.Wallet
 import com.solanamobile.seedvault.WalletContractV1
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SeedVaultLimits
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaAccount
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaSeed
+import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaSigningRequest
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaVaultSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -187,6 +189,24 @@ class SolanaSeedVaultClient(
         return Wallet.signMessage(context, authToken, derivationPath, message)
     }
 
+    /**
+     * Creates one intent that signs several transaction messages under a single approval. Each request can also
+     * be signed by several accounts of the seed behind [authToken]. Pass [limits] (from [getSnapshot]) to fail fast
+     * instead of getting an implementation-limit result from the vault.
+     */
+    fun signTransactionsIntent(
+        authToken: Long,
+        requests: List<SolanaSigningRequest>,
+        limits: SeedVaultLimits? = null,
+    ): Intent = Wallet.signTransactions(context, authToken, vendorRequests(requests, limits))
+
+    /** Like [signTransactionsIntent], but signs each payload's bytes as a message, not as a transaction. */
+    fun signMessagesIntent(
+        authToken: Long,
+        requests: List<SolanaSigningRequest>,
+        limits: SeedVaultLimits? = null,
+    ): Intent = Wallet.signMessages(context, authToken, vendorRequests(requests, limits))
+
     /** Returns the authorization token or throws if authorization failed or returned invalid data. */
     fun authorizationResult(
         resultCode: Int,
@@ -206,6 +226,21 @@ class SolanaSeedVaultClient(
     ): String = singleSignature(vendorCall { Wallet.onSignMessagesResult(resultCode, data) })
 
     /**
+     * Returns the signatures of a [signTransactionsIntent] result as unwrapped base64: one list per request, in
+     * request order, with one 64-byte signature per requested derivation path.
+     */
+    fun batchSignatureResult(
+        resultCode: Int,
+        data: Intent?,
+    ): List<List<String>> = batchSignatures(vendorCall { Wallet.onSignTransactionsResult(resultCode, data) })
+
+    /** Returns the signatures of a [signMessagesIntent] result, shaped like [batchSignatureResult]. */
+    fun batchMessageSignatureResult(
+        resultCode: Int,
+        data: Intent?,
+    ): List<List<String>> = batchSignatures(vendorCall { Wallet.onSignMessagesResult(resultCode, data) })
+
+    /**
      * Checks a base64 [signatureBase64] of the base64 [messageBase64] against an account's base58 public key
      * ([SolanaAccount.publicKeyEncoded]), for a signature from [messageSignatureResult]. False if it does not match
      * or any input is malformed.
@@ -221,6 +256,45 @@ class SolanaSeedVaultClient(
                 Base64.decode(messageBase64, Base64.DEFAULT),
             )
         }.getOrDefault(false)
+
+    private fun vendorRequests(
+        requests: List<SolanaSigningRequest>,
+        limits: SeedVaultLimits?,
+    ): ArrayList<SigningRequest> {
+        require(requests.isNotEmpty()) { "At least one signing request is required" }
+        if (limits != null) {
+            require(requests.size <= limits.maxSigningRequests) {
+                "Seed Vault signs at most ${limits.maxSigningRequests} requests at once, got ${requests.size}"
+            }
+        }
+        return ArrayList(
+            requests.map { request ->
+                val payload = Base64.decode(request.payloadBase64, Base64.DEFAULT)
+                require(payload.isNotEmpty()) { "Signing payload must not be empty" }
+                require(request.derivationPaths.isNotEmpty()) { "Each signing request needs at least one account" }
+                if (limits != null) {
+                    require(request.derivationPaths.size <= limits.maxRequestedSignatures) {
+                        "Seed Vault returns at most ${limits.maxRequestedSignatures} signatures per request, " +
+                            "got ${request.derivationPaths.size}"
+                    }
+                }
+                SigningRequest(payload, request.derivationPaths)
+            },
+        )
+    }
+
+    private fun batchSignatures(responses: List<SigningResponse?>): List<List<String>> {
+        check(responses.isNotEmpty()) { "Expected at least one signing response" }
+        return responses.map { response ->
+            val signatures = checkNotNull(checkNotNull(response) { "Missing signing response" }.signatures) { "Missing signatures" }
+            check(signatures.isNotEmpty()) { "Missing signatures" }
+            signatures.map { signature ->
+                checkNotNull(signature) { "Missing signature" }
+                check(signature.size == SOLANA_SIGNATURE_BYTES) { "Expected a 64-byte Solana signature" }
+                Base64.encodeToString(signature, Base64.NO_WRAP)
+            }
+        }
+    }
 
     private fun singleSignature(responses: List<SigningResponse?>): String {
         check(responses.size == 1) { "Expected exactly one signing response" }
