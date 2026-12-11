@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.michaeltchuangllc.seedvault.demo.ui.viewmodel.WalletServiceDemoUiState
@@ -455,7 +456,7 @@ private fun TransferStatus(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(explorerUrl))) },
+            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, explorerUrl.toUri())) },
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(

@@ -3,11 +3,11 @@ package io.github.michaeltchuangllc.seedvault.demo.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateDelegate
-import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateViewModel
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientCheck
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientLog
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientRunner
+import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateDelegate
+import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateViewModel
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientNetwork
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientProgress
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientStatus
@@ -42,6 +42,7 @@ class LightClientViewModel private constructor(
     constructor(application: Application) : this(application, StateDelegate())
 
     private val runner = LightClientRunner(application)
+
     init {
         stateDelegate.setDefaultState(LightClientUiState())
         viewModelScope.launch {

@@ -27,7 +27,6 @@ import io.github.michaeltchuangllc.seedvault.sdk.domain.model.SolanaSeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -430,7 +429,8 @@ class WalletServiceDemoViewModel private constructor(
         )
 
         // Refresh balances if seeds are available
-        if (stateDelegate.state.value.seeds.isNotEmpty()) {
+        val seeds = stateDelegate.state.value.seeds
+        if (seeds.isNotEmpty()) {
             viewModelScope.launch {
                 fetchBalancesForSeeds()
             }
@@ -443,7 +443,11 @@ class WalletServiceDemoViewModel private constructor(
      */
     fun fetchAccountBalance(publicKeyBase58: String) {
         if (!balanceRepository.isInitialized()) {
-            stateDelegate.updateState { it.copy(errorMessage = "Balance repository not initialized. Call initializeBalanceRepository() first.") }
+            stateDelegate.updateState {
+                it.copy(
+                    errorMessage = "Balance repository not initialized. Call initializeBalanceRepository() first.",
+                )
+            }
             return
         }
 
@@ -485,7 +489,9 @@ class WalletServiceDemoViewModel private constructor(
      * Call this after refreshSolanaSeeds() to get on-chain balances.
      */
     fun fetchAllAccountBalances() {
-        if (stateDelegate.state.value.seeds.isEmpty()) {
+        if (stateDelegate.state.value.seeds
+                .isEmpty()
+        ) {
             stateDelegate.updateState { it.copy(errorMessage = "No seeds available. Call refreshSolanaSeeds() first.") }
             return
         }
@@ -525,7 +531,10 @@ class WalletServiceDemoViewModel private constructor(
                 loadSolanaSnapshot()
 
                 // Auto-fetch balances if repository is initialized and we have seeds
-                if (balanceRepository.isInitialized() && stateDelegate.state.value.seeds.isNotEmpty()) {
+                if (balanceRepository.isInitialized() &&
+                    stateDelegate.state.value.seeds
+                        .isNotEmpty()
+                ) {
                     fetchBalancesForSeeds()
                 }
             } catch (e: CancellationException) {
@@ -698,7 +707,12 @@ class WalletServiceDemoViewModel private constructor(
                 throw e
             } catch (e: Exception) {
                 Log.e("WalletServiceDemo", "Failed to mark accounts as user wallets", e)
-                stateDelegate.updateState { it.copy(loading = false, errorMessage = "Failed to mark accounts as user wallets: ${e.message}") }
+                stateDelegate.updateState {
+                    it.copy(
+                        loading = false,
+                        errorMessage = "Failed to mark accounts as user wallets: ${e.message}",
+                    )
+                }
             }
         }
     }
