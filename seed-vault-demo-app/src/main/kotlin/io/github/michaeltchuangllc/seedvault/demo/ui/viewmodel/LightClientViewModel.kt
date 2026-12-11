@@ -6,12 +6,12 @@ import androidx.lifecycle.viewModelScope
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientCheck
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientLog
 import io.github.michaeltchuangllc.seedvault.demo.lightclient.LightClientRunner
+import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateDelegate
+import io.github.michaeltchuangllc.seedvault.demo.ui.foundation.StateViewModel
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientNetwork
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientProgress
 import io.github.michaeltchuangllc.seedvault.sdk.domain.model.LightClientStatus
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,19 +34,22 @@ data class LightClientUiState(
  * Shows the Seed Vault light client of each network. The background job (`LightClientWorker`) keeps them up to
  * date, so the last check shown is whenever that ran; "Verify now" runs one right away.
  */
-class LightClientViewModel(
+class LightClientViewModel private constructor(
     application: Application,
-) : AndroidViewModel(application) {
+    private val stateDelegate: StateDelegate<LightClientUiState>,
+) : AndroidViewModel(application),
+    StateViewModel<LightClientUiState> by stateDelegate {
+    constructor(application: Application) : this(application, StateDelegate())
+
     private val runner = LightClientRunner(application)
-    private val _uiState = MutableStateFlow(LightClientUiState())
-    val uiState: StateFlow<LightClientUiState> = _uiState.asStateFlow()
 
     init {
+        stateDelegate.setDefaultState(LightClientUiState())
         viewModelScope.launch {
             // The background job writes the log, so the progress is read again after it
             LightClientLog.get(application).checks.collect { checks ->
                 val statuses = runner.status()
-                _uiState.update { state ->
+                stateDelegate.updateState { state ->
                     state.copy(
                         networks =
                             state.networks.map { item ->
@@ -65,7 +68,7 @@ class LightClientViewModel(
 
     fun reset(network: LightClientNetwork) {
         viewModelScope.launch {
-            _uiState.update { it.copy(busy = true) }
+            stateDelegate.updateState { it.copy(busy = true) }
             try {
                 runner.reset(network, ::showProgress)
             } finally {
@@ -76,7 +79,7 @@ class LightClientViewModel(
 
     fun verifyNow() {
         viewModelScope.launch {
-            _uiState.update { it.copy(busy = true) }
+            stateDelegate.updateState { it.copy(busy = true) }
             try {
                 runner.check(onProgress = ::showProgress)
             } finally {
@@ -87,7 +90,7 @@ class LightClientViewModel(
 
     /** Called on a background thread; [MutableStateFlow.update] is safe there. */
     private fun showProgress(progress: LightClientProgress) {
-        _uiState.update { state ->
+        stateDelegate.updateState { state ->
             state.copy(
                 networks =
                     state.networks.map {
@@ -98,6 +101,6 @@ class LightClientViewModel(
     }
 
     private fun endProgress() {
-        _uiState.update { state -> state.copy(busy = false, networks = state.networks.map { it.copy(progress = null) }) }
+        stateDelegate.updateState { state -> state.copy(busy = false, networks = state.networks.map { it.copy(progress = null) }) }
     }
 }

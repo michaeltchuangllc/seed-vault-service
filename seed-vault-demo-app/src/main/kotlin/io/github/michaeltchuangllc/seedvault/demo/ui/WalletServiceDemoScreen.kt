@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.michaeltchuangllc.seedvault.demo.ui.viewmodel.WalletServiceDemoUiState
@@ -63,7 +64,7 @@ fun WalletServiceDemoScreen(
     viewModel: WalletServiceDemoViewModel = viewModel(),
     onAuthorizeApp: () -> Unit = {},
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold { padding ->
@@ -378,8 +379,6 @@ private fun ColumnScope.SolanaTab(
                     viewModel.createTransferTransaction(fromPublicKey, toPublicKey, amount)
                 },
                 transferLoading = uiState.transferLoading,
-                transferError = uiState.transferError,
-                lastTransferSignature = uiState.lastTransferSignature,
             )
         }
 
@@ -417,8 +416,69 @@ private fun ColumnScope.SolanaTab(
                         account = account,
                         seedName = seed.name,
                         balanceLoading = uiState.balanceLoading,
+                        onSignMessage = { viewModel.signSolanaDemoMessage(seed, account) },
+                        onSendZero = { viewModel.sendZeroSolTransfer(account) },
+                        onBatchSign = { viewModel.signSolanaDemoBatch(seed, account) },
+                        enabled = !uiState.transferLoading,
                     )
                 }
+            }
+        }
+        uiState.solanaMessageResult?.let { ResultCard(it) }
+        TransferStatus(
+            loading = uiState.transferLoading,
+            error = uiState.transferError,
+            signature = uiState.lastTransferSignature,
+        )
+    }
+}
+
+/** Progress, error and the Solana Explorer link of the last transfer, from the form or "Send 0 SOL". */
+@Composable
+private fun TransferStatus(
+    loading: Boolean,
+    error: String?,
+    signature: String?,
+) {
+    val context = LocalContext.current
+    if (loading) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    error?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    signature?.let {
+        val explorerUrl = "https://explorer.solana.com/tx/$it?cluster=devnet"
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, explorerUrl.toUri())) },
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = "Transfer Sent Successfully!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Signature: ${it.take(20)}...${it.takeLast(20)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Tap to view on Solana Explorer",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
@@ -717,6 +777,10 @@ fun FlatAccountCard(
     account: SolanaAccount,
     seedName: String,
     balanceLoading: Boolean,
+    onSignMessage: () -> Unit,
+    onSendZero: () -> Unit,
+    onBatchSign: () -> Unit,
+    enabled: Boolean,
 ) {
     val context = LocalContext.current
 
@@ -843,6 +907,22 @@ fun FlatAccountCard(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onSignMessage, modifier = Modifier.weight(1f)) {
+                    Text("Sign message")
+                }
+                // A transfer needs SOL for the fee, so fund the account on DevNet first
+                Button(onClick = onSendZero, modifier = Modifier.weight(1f), enabled = enabled) {
+                    Text("Send 0 SOL")
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            // Two messages in one Seed Vault request: one approval, one signature each
+            Button(onClick = onBatchSign, modifier = Modifier.fillMaxWidth()) {
+                Text("Batch sign 2 messages")
+            }
         }
     }
 }
@@ -855,8 +935,6 @@ fun TransferSection(
     accounts: List<SolanaAccount>,
     onTransfer: (fromPublicKey: String, toPublicKey: String, amount: Double) -> Unit,
     transferLoading: Boolean,
-    transferError: String?,
-    lastTransferSignature: String?,
 ) {
     var selectedFromAccount by remember { mutableStateOf<SolanaAccount?>(accounts.firstOrNull()) }
     var recipientPublicKey by remember { mutableStateOf("") }
@@ -994,56 +1072,6 @@ fun TransferSection(
                     )
                 } else {
                     Text("Create Transfer Transaction")
-                }
-            }
-
-            // Transfer Error
-            transferError?.let { error ->
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-
-            // Last Transfer Success
-            lastTransferSignature?.let { signature ->
-                Spacer(modifier = Modifier.height(8.dp))
-                val context = LocalContext.current
-                val explorerUrl = "https://explorer.solana.com/tx/$signature?cluster=devnet"
-
-                Card(
-                    colors =
-                        CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(explorerUrl))
-                        context.startActivity(intent)
-                    },
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = "Transfer Sent Successfully!",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Signature: ${signature.take(20)}...${signature.takeLast(20)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Tap to view on Solana Explorer",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
                 }
             }
         }
