@@ -59,9 +59,9 @@ tasks.configureEach {
 
 dependencies {
   // `api`: the generated bindings expose JNA types to callers.
-  api("net.java.dev.jna:jna:5.17.0@aar")
+  api("net.java.dev.jna:jna:5.19.1@aar")
   // Full JNA JAR for host unit tests (includes desktop dispatch libraries).
-  testImplementation("net.java.dev.jna:jna:5.17.0")
+  testImplementation("net.java.dev.jna:jna:5.19.1")
   testImplementation(libs.junit)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.test.runner)

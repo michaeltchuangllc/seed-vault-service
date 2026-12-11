@@ -36,7 +36,7 @@ dependencies {
     implementation(libs.algokit.composer) {
         exclude(group = "net.java.dev.jna", module = "jna")
     }
-    implementation("net.java.dev.jna:jna:5.17.0@aar")
+    implementation("net.java.dev.jna:jna:5.19.1@aar")
     implementation(libs.seedvault.wallet.sdk)
     implementation(libs.sol4k)
     implementation(libs.ktor.client.core)
