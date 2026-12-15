@@ -1,4 +1,4 @@
-name: "Android Build And Tests"
+name: "CI Tests"
 
 on:
   # no timezone support so cron runs in UTC time for now
@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 
   push:
+    branches:
+      - main
+
   pull_request:
 
 concurrency:
@@ -81,3 +84,8 @@ jobs:
         uses: ./.github/actions/setup-rust-android
       - name: "Assemble Debug"
         run: ./gradlew :seed-vault-service:assembleDebug :seed-vault-sdk:assembleDebug :seed-vault-demo-app:assembleDebug
+
+  automerge-dependabot:
+    name: "Save PR Number for Dependabot Automerge"
+    needs: [ unit-tests, lint, build ]
+    uses: michaeltchuangllc/.github/.github/workflows/dependabot-save-pr-number.yml@main
