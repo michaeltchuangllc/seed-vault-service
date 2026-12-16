@@ -27,7 +27,7 @@ zeroize = { version = "1.8", features = ["derive"] }
 cryptoxide = { version = "0.4" }
 signature = { version = "2.2.0" }
 serde_json = { version = "1.0.133" }
-base64 = { version = "0.22.1" }
+base64 = { version = "0.23.1" }
 
 # The wasmi interpreter is ~20x slower unoptimized, which makes
 # seed_vault_wasm's Falcon-1024-in-WASM tests take tens of seconds in debug
