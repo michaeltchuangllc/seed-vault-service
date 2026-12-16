@@ -125,7 +125,7 @@ dependencies {
     // Only used by the parts of wallet-sdk-core the vault does not call (the vault uses the Rust FFI above)
     implementation("io.github.algorandecosystem:falcon-signatures-mobile-sdk:0.0.19")
     implementation("cash.z.ecc.android:kotlin-bip39-jvm:1.0.9")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.84")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0")
     implementation("javax.inject:javax.inject:1")
