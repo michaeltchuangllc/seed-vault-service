@@ -24,7 +24,7 @@ source = "git+https://github.com/algorandecosystem/algokit-core?branch=f1024#ad6
 dependencies = [
  "algorand-falcon",
  "base32",
- "cryptoxide",
+ "cryptoxide 0.4.4",
  "getrandom",
  "signature",
  "zeroize",
@@ -340,6 +340,12 @@ name = "cryptoxide"
 version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "382ce8820a5bb815055d3553a610e8cb542b2d767bbacea99038afda96cd760d"
+
+[[package]]
+name = "cryptoxide"
+version = "0.6.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b99e9b73249bffabb8d0bcec605d95beac862ef89dbe939402dd3bb112e87416"
 
 [[package]]
 name = "downcast-rs"
@@ -1228,7 +1234,7 @@ dependencies = [
 name = "wasm_runtime"
 version = "0.1.0"
 dependencies = [
- "cryptoxide",
+ "cryptoxide 0.6.9",
  "wasmi",
  "wat",
  "zeroize",
