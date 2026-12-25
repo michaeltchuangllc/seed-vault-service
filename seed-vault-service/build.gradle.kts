@@ -138,7 +138,7 @@ dependencies {
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.23.1")
     implementation("net.pwall.json:json-kotlin-schema:0.48")
     implementation("io.github.erdtman:java-json-canonicalization:1.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.9.1")
     implementation("com.ionspin.kotlin:bignum-jvm:0.4.0")
     implementation(libs.kotlinx.coroutines.android)
     implementation(project.dependencies.platform(libs.koin.bom))
