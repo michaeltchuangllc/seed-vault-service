@@ -377,9 +377,9 @@ checksum = "382ce8820a5bb815055d3553a610e8cb542b2d767bbacea99038afda96cd760d"
 
 [[package]]
 name = "cryptoxide"
-version = "0.6.9"
+version = "0.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b99e9b73249bffabb8d0bcec605d95beac862ef89dbe939402dd3bb112e87416"
+checksum = "e1018b016e89449119e8da3d53a0719644d2cdc66a078217f3b4e6a5da715f41"
 
 [[package]]
 name = "downcast-rs"
@@ -1344,7 +1344,7 @@ dependencies = [
 name = "wasm_runtime"
 version = "0.1.0"
 dependencies = [
- "cryptoxide 0.6.9",
+ "cryptoxide 0.6.10",
  "wasmi",
  "wat",
  "zeroize",
