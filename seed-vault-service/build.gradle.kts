@@ -134,7 +134,7 @@ dependencies {
     implementation("com.michaeltchuang.algokit:algorand-foundation-provider:0.1.0")
     implementation("app.perawallet:dP256:1.0.2")
     implementation("com.fasterxml.jackson.core:jackson-annotations:2.23")
-    implementation("org.msgpack:jackson-dataformat-msgpack:0.9.12")
+    implementation("org.msgpack:jackson-dataformat-msgpack:0.9.15")
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.23.1")
     implementation("net.pwall.json:json-kotlin-schema:0.48")
     implementation("io.github.erdtman:java-json-canonicalization:1.1")
