@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-algokit-core = "1.0.0-alpha.85"
+algokit-core = "1.0.0-alpha.86"
 android-compileSdk = "37.2"
 android-minSdk = "34"
 android-targetSdk = "37"
